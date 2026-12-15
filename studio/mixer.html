@@ -1,0 +1,38 @@
+<style>@@MIXCSS@@</style>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+<symbol id="brand" viewBox="0 0 36 36"><path d="M3 15v7m6-13v18M15 4v28M21 11v14M27 7v20m6-14v9" stroke-width="3.8"/></symbol>
+<symbol id="playMark" viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pauseMark" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="5"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M3 11V9q0-4 4-4h13l-3-3m3 3-3 3m4 5v2q0 4-4 4H4l3 3m-3-3 3-3"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M4 3h12l5 5v13H3V3Zm3 0v7h9V3M7 21v-7h10v7"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+<symbol id="backing" viewBox="0 0 24 24"><path d="M4 9v6m4-10v14m4-16v18m4-16v14m4-10v6"/></symbol>
+<symbol id="lead" viewBox="0 0 24 24"><path d="M5 10v4m4-9v14m4-17v20m4-16v12m4-8v4"/></symbol>
+<symbol id="strings" viewBox="0 0 24 24"><path d="M16.7 11.4c1.6-1.2 1.9-3.4.1-5.2s-4-1.5-5.2.1c.6 1.2-.6 3.5-3.2 2.7C3 8.5.6 14.7 5 19s10.5 1.9 10-3.4c-.8-2.6 1.5-3.8 2.7-3.2Z"/><path d="M7 17 21 3m-2.6-.2 2.8 2.8M7.5 12l4.5 4.5M3 21l2-2"/></symbol>
+<symbol id="piano" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 13v7m5-7v7m5-7v7"/><path d="M7 5v8m5-8v8m5-8v8" stroke-width="3"/></symbol>
+<symbol id="guitar" viewBox="0 0 24 24"><path d="m14 8 5-6 3 3-6 5M17 5l2 2M14.2 7.8C10 4 7 7 7 10c-4 .6-6.8 5.2-2.4 9.5C9 23.8 13.5 21 14 17c2.3-.6 6-3.2 2-7.2Z"/><circle cx="11.4" cy="12.6" r="1.8"/><path d="m6 15.5 2.5 2.6"/></symbol>
+<symbol id="bass" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></symbol>
+<symbol id="drums" viewBox="0 0 24 24"><ellipse cx="12" cy="10" rx="10" ry="3.5"/><path d="M2 10v7C2 22 22 22 22 17V10M8 10 4 2M13 9l8-7M5 13l4 7 4-6 4 6 3-7"/></symbol>
+</svg>
+<main>
+<section class="headline">
+<div><div class="tag"><a href="#projects"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg>全部工程</a><span id="count"></span></div><h1></h1><p id="meta"></p></div>
+<div class="transport">
+<button id="home" title="回到开头" aria-label="回到开头"><svg viewBox="0 0 24 24"><path d="M5 4v16"/><path d="m19 5-11 7 11 7Z" fill="currentColor"/></svg></button>
+<button id="play" class="primary" aria-label="播放"><svg><use href="#playMark"/></svg></button>
+<button id="loop" title="循环当前段落" aria-label="循环当前段落" aria-pressed="false"><svg><use href="#repeat"/></svg></button>
+<div class="time"><strong id="time">00:00</strong> / <span id="duration"></span><small id="section"></small></div>
+</div>
+<div class="master"><label for="volume">监听音量 <output id="volumeLabel"></output></label>
+<input type="range" id="volume" min="0" max="100" value="80">
+<div class="meter"><i></i><i></i></div></div>
+</section>
+<div id="cues" aria-label="段落导航"></div>
+<div id="desk">
+<div class="grid ruler"><div class="strip"><b>音轨</b><button id="clear">清除 M / S</button></div><div id="ticks" class="lane"></div><div class="knobs"><span>声像</span><span>音量 · dB</span></div></div>
+<div id="rows"></div>
+<div id="playhead"></div>
+</div>
+<div class="foot"><span id="status" role="status"></span><span>M 静音　 S 独奏　 双击推子归位　 空格播放 / 暂停</span></div>
+</main>
+<dialog id="modal"><div class="bar"><h2></h2><button id="close" aria-label="关闭">×</button></div><div id="content"></div></dialog>

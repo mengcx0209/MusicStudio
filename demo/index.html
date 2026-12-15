@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MusicStudio · 本地曲库</title>
+<style>*{box-sizing:border-box}
+:root{
+  --bg:#f4f5f7;--panel:#ffffff;--line:#e0e4e9;--card:#f3f5f8;
+  --fg:#1a2331;--soft:#505d6e;--muted:#667388;--hot:#df5022;--tint:#fff1e9;
+  --mono:"Cascadia Mono","Consolas",monospace;
+  --gap:18px;--pad:clamp(24px,3vw,44px)
+}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;margin:0;padding:0;border:0;background:none}
+button,a,input[type=range]{cursor:pointer;touch-action:manipulation}
+button,a{transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:4px}
+button:active{transform:translateY(1px)}
+button:hover,a:hover{color:var(--fg)}
+[hidden],.symbols,#closeLibrary,#openLibrary{display:none!important}
+svg{display:block;flex-shrink:0;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p,dl,dd{margin:0}
+time{font:13px var(--mono);font-variant-numeric:tabular-nums}
+.shell{width:min(1280px,93%);margin-inline:auto}
+.tools,.brand,.libTop,.partTop,.readout,.center,.volume,.meta,.meta>span,h2,.eyebrow,.libBottom{display:flex;align-items:center}
+.libTop,.partTop,.readout{justify-content:space-between}
+
+.brand{font-size:24px;letter-spacing:-1px;font-weight:700;gap:11px}
+.brand svg{color:var(--hot);width:34px;height:34px}
+.tools{gap:23px;font-size:13px;color:var(--soft)}
+.tools button{height:38px}
+.export{position:relative}
+#download{background:#fff;border:1px solid #dce1e8;color:var(--fg);border-radius:10px;padding:0 13px;gap:0;font-weight:500}
+#download:hover,#download[aria-expanded=true]{background:#edf0f4}
+#download svg:first-child{margin-right:9px;width:17px}
+.down{width:16px;margin-left:10px;color:var(--soft)}
+#download[aria-expanded=true] .down{transform:rotate(180deg)}
+#files{position:absolute;right:0;top:calc(100% + 10px);width:256px;padding:8px;background:#fff;border:1px solid #dce1e8;border-radius:13px;z-index:4;box-shadow:0 16px 45px #2839581c}
+#files p{padding:7px 10px 12px;border-bottom:1px solid #e5e9ee;margin-bottom:4px;color:#4e5969}
+#files a{display:flex;justify-content:space-between;gap:8px;padding:11px 10px;color:var(--fg);text-decoration:none;border-radius:7px;font-weight:550;font-size:14px}
+#files a:hover{background:#f8f9fc;color:var(--hot)}
+#files a span{color:var(--muted);font-size:12px;font-weight:400}
+main{display:grid;grid-template-columns:clamp(286px,26vw,334px) minmax(0,1fr);gap:var(--gap);padding-bottom:32px}
+aside,article,.parts{border-radius:19px;border:1px solid var(--line);background:var(--panel)}
+aside{display:flex;flex-direction:column;padding:25px 15px 0;min-width:0}
+.libTop{margin:0 10px}
+h2{gap:9px;line-height:1.4;font-size:17px;font-weight:600;letter-spacing:.02em}
+h2 svg{width:21px;height:21px;color:#475264;stroke-width:2}
+#count{font:500 12px var(--mono);border-radius:6px;min-width:23px;line-height:20px;background:#edf0f4;text-align:center;color:var(--soft)}
+.search{display:flex;align-items:center;gap:10px;border:1px solid #e2e6ec;background:#f7f8fa;border-radius:10px;margin:22px 7px 15px;padding:0 13px;height:42px;flex-shrink:0;color:var(--muted)}
+.search svg{width:17px}
+.search:focus-within{border-color:#eb844f;color:var(--hot)}
+#search{min-width:0;width:100%;font-size:13px;outline:0;color:var(--fg)}
+#search::placeholder{color:#747f8f}
+#list{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d0d6df transparent;display:grid;align-content:start;gap:5px;flex:1 1 0;min-height:356px;margin-bottom:12px}
+.song{display:grid;grid-template-columns:46px minmax(0,1fr) auto;text-align:left;gap:13px;padding:13px 12px;border-radius:11px;width:100%;border:1px solid transparent}
+.song:hover,.sq:hover,#jump:hover{background:#f3f5f8}
+.song[aria-current=true]{background:#fff1e9;border-color:#ffdac8}
+.song[aria-current=true] strong,.song[aria-current=true] time{color:#b83e12}
+.song strong,.song small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song strong{color:#243042;font-weight:600;font-size:15px}
+.song small{font-size:12px;color:#677386;margin-top:4px}
+.song time{font-size:12px;color:#667387}
+.art{width:46px;height:46px;border-radius:7px;stroke:none;overflow:hidden}
+.bars{display:flex;gap:3px;align-items:center;justify-content:center;width:36px;height:20px}
+.bars i{background:var(--hot);width:3px;border-radius:2px;height:10px;animation:bounce .7s ease-in-out infinite alternate}
+.bars i:nth-child(2){height:17px;animation-delay:-.35s}
+.bars i:nth-child(3){height:13px;animation-delay:-.5s}
+.bars i:last-child{height:7px;animation-delay:-.18s}
+@keyframes bounce{from{transform:scaleY(.45)}to{transform:scaleY(1.2)}}
+.bars,body.playing [aria-current=true] .duration{display:none}
+body.playing [aria-current=true] .bars{display:flex}
+.libBottom{margin:0 9px;border-top:1px solid #edf0f4;height:60px;gap:9px;font-size:12px;color:var(--muted)}
+#total{margin-left:auto}
+.status{width:6px;height:6px;border-radius:50%;background:#299870}
+#noResults{order:0;text-align:center;font-size:13px;color:var(--muted);padding:32px 0;flex:1}
+#clear{display:flex;margin:12px auto;color:var(--hot)}
+#list:empty{display:none}
+.workspace{min-width:0;display:flex;flex-direction:column;gap:var(--gap)}
+article{padding:clamp(22px,3.5vh,38px) var(--pad) 26px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:20px}
+.info{min-width:0}
+.eyebrow{gap:8px;color:var(--hot);font:bold 11px/1.5 "Segoe UI",sans-serif;letter-spacing:.17em}
+.eyebrow svg{width:19px;height:19px;stroke-width:2.4}
+h1{font-size:clamp(36px,3.65vw,50px);line-height:1.23;letter-spacing:.02em;margin:12px 0 10px;overflow-wrap:anywhere}
+h1:lang(en){letter-spacing:-.035em;font-size:clamp(29px,3.25vw,46px);line-height:1.1;text-wrap:balance}
+.meta{gap:15px;color:var(--soft);font-size:14px;flex-wrap:wrap}
+.meta>span{gap:6px}
+#artist{color:#394559;font-size:16px;font-weight:500}
+#artist::after{content:"";height:13px;border-right:1px solid #d9dfe6;margin-left:10px}
+.meta svg{width:16px;height:16px;color:var(--muted)}
+#versions{display:flex;gap:9px;margin-top:24px;flex-wrap:wrap;align-self:start}
+#versions button{background:#f7f8fa;border:1px solid #e1e6ec;color:#465267;font-size:14px;font-weight:500;border-radius:9px;padding:0 16px;height:41px;gap:8px}
+#versions svg{height:18px;width:18px}
+#versions button:hover,.part:hover{background:#edf0f4;border-color:#d2d8e0}
+#versions button[aria-pressed=true],.part[aria-current=true]{background:var(--tint);border-color:#ffb28c;color:#b53b0d}
+.turntable{grid-column:2;grid-row:1/3;display:grid;place-items:center;margin-right:clamp(0px,1.3vw,20px);align-self:center}
+.disc{width:clamp(178px,16.6vw,226px);aspect-ratio:1;border-radius:50%;position:relative;isolation:isolate;display:grid;place-items:center;background:#09090a;box-shadow:0 0 0 1px #393a3d,0 1px 1px 1px #030303,0 14px 22px #14203530,inset 0 0 0 3px #101012}
+.disc:before,.grooves,.disc:after{content:"";position:absolute;inset:2%;border-radius:inherit;pointer-events:none}
+.disc:before{background:repeating-radial-gradient(circle,transparent 0 1.3px,#d6dae723 1.5px,#0009 2px,#222328 2.5px,#0b0c0f 3px),repeating-conic-gradient(from -9deg,#060608 0deg,#18181c 29deg,#4a4b50 49deg,#292a2d 60deg,#0b0c0d 98deg,#111216 112deg,#28292d 139deg,#060608 174deg 180deg)}
+.grooves{background:radial-gradient(circle,transparent 33%,#08080a 33.5% 36%,#ffffff27 36.5%,transparent 37% 43%,#0009 43.4% 44.2%,transparent 44.5% 55%,#000b 55.2% 55.9%,transparent 56% 63%,#000b 63.3% 64%,transparent 64.7%)}
+.disc:after{inset:0;background:repeating-conic-gradient(from 7deg,#ffffff00 0deg 12deg,#c8c9d017 26deg,#fff1 34deg,#fff0 56deg 180deg);box-shadow:inset 1px 1px 1px #ffffff3d,inset -1px -1px #000}
+.label{width:40%;aspect-ratio:1;position:absolute;border-radius:inherit;background:#f5783d;box-shadow:0 0 0 3px #09090a,0 0 0 4px #383638,inset 0 0 6px #944426;animation:spin 12s linear infinite paused}
+.print{width:100%;height:100%;color:#311e19}
+.print text{fill:currentColor;stroke:none;text-anchor:middle;letter-spacing:1.35px;font:bold 8px Arial,sans-serif}
+.pin{position:absolute;width:5%;aspect-ratio:1;border-radius:inherit;background:radial-gradient(circle at 35% 25%,#fff,#ababab 38%,#515151 76%);box-shadow:0 0 0 2px #241d18,1px 3px 4px #0008;z-index:1}
+.playing .label{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.timeline{margin-top:clamp(21px,3.8vh,38px)}
+.seek{position:relative;height:clamp(66px,9.5vh,106px);--progress:0%}
+canvas,#seek{display:block;width:100%;height:100%}
+#seek{position:absolute;inset:0;opacity:0;touch-action:pan-y}
+.seek:has(input:focus-visible){outline:2px solid var(--hot);outline-offset:6px;border-radius:3px}
+.needle{position:absolute;left:var(--progress);top:0;bottom:0;width:2px;background:var(--hot);pointer-events:none;transform:translateX(-1px)}
+.needle:after{content:"";position:absolute;background:var(--hot);width:8px;height:8px;border-radius:50%;top:-3px;left:-3px}
+#hover{position:absolute;bottom:calc(100% + 6px);transform:translateX(-50%);color:#191919;border-radius:5px;background:#f3f3f3;padding:4px 7px;font:12px var(--mono);pointer-events:none}
+.readout{margin-top:10px;color:var(--muted);font-size:12px}
+#now{color:var(--hot)}
+#section{color:#637084}
+.transport{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:13px}
+.center{gap:18px;justify-content:center}
+.sq{height:38px;width:38px;border-radius:50%}
+.center .sq svg{height:23px;width:23px}
+#prev svg{transform:rotate(180deg)}
+#play{height:58px;width:58px;background:var(--hot);color:white;border-radius:50%}
+#play:hover{background:#c94016;box-shadow:0 0 22px #df502225}
+#play svg{width:27px;height:27px}
+#jump{color:#526174;font-size:13px;justify-self:start;border-radius:7px;gap:6px;padding:8px;margin-left:-8px}
+#jump svg{height:16px;width:16px}
+#jump:hover,#loop:hover{color:var(--fg)}
+.volume{gap:7px;justify-content:flex-end}
+#mute{height:34px;width:30px;color:#465369}
+#vol{width:clamp(69px,8vw,110px);height:24px;appearance:none;--volume:80%}
+#vol::-webkit-slider-runnable-track{height:4px;border-radius:5px;background:linear-gradient(to right,#56667b var(--volume),#dce2ea var(--volume))}
+#vol::-webkit-slider-thumb{appearance:none;width:11px;height:11px;border-radius:50%;background:#334051;margin-top:-3.5px}
+#vol::-moz-range-track{height:4px;border-radius:5px;background:#dce2ea}
+#vol::-moz-range-progress{background:#56667b;height:4px}
+#error{margin-top:12px;color:#ba3629}
+.parts{padding:21px var(--pad) 26px;flex:1}
+.partTop{margin-bottom:17px}
+#loop{color:#536075;font-size:13px;gap:7px;min-height:30px}
+#loop svg{width:16px}
+#loop i{margin-left:4px;width:31px;border-radius:10px;height:18px;background:#c2cbd4;padding:3px;transition:background .2s}
+#loop i:before{content:"";display:block;width:12px;height:12px;background:#fff;border-radius:50%;transition:transform .2s}
+#loop[aria-checked=true] i{background:var(--hot)}
+#loop[aria-checked=true] i:before{transform:translateX(13px)}
+#cues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.part{color:#334154;height:42px;font-size:13px;justify-content:space-between;padding:0 13px;background:#f7f8fa;border:1px solid #e7ebef;border-radius:8px}
+.part time{font-size:12px;color:var(--muted)}
+.part[aria-current=true] time{color:inherit}
+.part span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog{width:min(390px,92vw);background:#fff;border:1px solid #d9e0e8;border-radius:17px;color:var(--fg);padding:20px 25px;box-shadow:0 24px 80px #14203524}
+dialog::backdrop,.scrim{background:#1f314451;backdrop-filter:blur(4px)}
+dl div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #dce1e8;padding:12px 0;color:#364257;font-size:13px}
+kbd{font:13px var(--mono);padding:2px 6px;border:1px solid #d9dee7;border-radius:4px;color:#364150;background:#edf0f4;margin-left:3px}
+@media(max-width:1210px){
+  :root{--gap:14px;--pad:25px}
+  #versions button{padding:0 11px;gap:6px;font-size:13px}
+  .turntable{margin:0}.hero{column-gap:12px}
+  .disc{width:clamp(145px,16.5vw,190px)}
+  .song{gap:10px;padding:12px 9px}
+  .song strong:lang(en){font-size:13px}
+  .part{padding:0 10px}
+}
+@media(min-width:861px) and (max-width:1050px){
+  #versions{grid-column:1/-1;margin-top:18px}
+  .turntable{grid-row:1}.disc{width:131px}
+  #cues{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .shell{width:96%}
+}
+@media(max-height:820px) and (min-width:861px){
+  main{padding-bottom:12px}
+  :root{--gap:14px}
+  .disc{max-width:182px}
+  article{padding-block:22px 20px}
+  .timeline{margin-top:21px}.seek{height:65px}
+  .transport{margin-top:6px}.parts{padding-block:16px 21px}
+  .partTop{margin-bottom:12px}.part{height:38px}
+  .song{padding-block:10px}.libBottom{height:50px}
+}
+@media(max-width:860px){
+  main{display:block}.shell{width:min(94%,760px)}
+  #openLibrary,#closeLibrary{display:inline-flex!important}
+  aside{position:fixed;z-index:7;left:0;top:0;bottom:0;border-radius:0 16px 16px 0;width:min(352px,95vw);display:none;padding-top:16px}
+  #list{min-height:0}
+  .scrim{position:fixed;inset:0;z-index:6}
+  body.drawer{overflow:hidden}.drawer aside{display:flex}
+  .tools{gap:17px}.turntable{grid-row:1}.disc{width:clamp(125px,21vw,163px)}
+  #versions{grid-column:1/-1;margin-top:20px;display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column}
+  #cues{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .song{padding:13px 10px}.song strong:lang(en){font-size:15px}
+  .timeline{margin-top:25px}
+}
+@media(max-width:620px){
+  :root{--pad:18px;--gap:12px}
+  .brand{font-size:20px;gap:7px}.brand svg{width:26px}
+  .tools{gap:12px}.tools span,#shortcuts{display:none}#download{padding:0 9px;height:34px}
+  #download .down{margin-left:4px}#download svg:first-child{margin-right:5px}
+  #openLibrary{gap:5px}
+  .shell{width:94%}
+  h1{font-size:32px;margin:9px 0 6px}h1:lang(en){font-size:26px}
+  .meta{gap:5px 10px;font-size:12px}.meta>span{gap:3px}
+  #artist{font-size:14px;width:100%}#artist:after{display:none}
+  .disc{width:clamp(96px,28vw,144px)}
+  #versions{gap:5px;margin-top:17px}
+  #versions button{padding:0;gap:4px;height:40px;font-size:13px}
+  #versions svg{width:16px}
+  .seek{height:62px}.readout{margin-top:7px}
+  .volume{gap:0}#vol{width:clamp(37px,12vw,66px)}
+  #jump span{display:none}#jump svg{width:20px;height:20px}
+  .center{gap:7px}#play{height:49px;width:49px}
+  .center .sq{width:31px}.transport{margin-top:11px}
+  .parts,article{padding-block:18px}#cues{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .part{height:41px;padding:0 10px}.partTop{margin-bottom:12px}h2{font-size:16px}
+  .eyebrow{font-size:10px}.part time{font-size:11px}
+}
+@media(max-width:370px){
+  :root{--pad:13px}
+  .brand{font-size:17px}.tools{gap:7px}
+  .hero{column-gap:5px}#versions button{font-size:12px}#versions svg{display:none}
+  .disc{width:83px}.part{padding:0 6px;font-size:12px}
+  h1{font-size:27px}h1:lang(en){font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+/* Shared navigation and project browser */
+:root{color-scheme:light;--shadow:0 4px 15px #29395206,0 1px 2px #29395204}
+.appHeader{background:#fff;border-bottom:1px solid var(--line);margin-bottom:26px}
+.appBar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:78px;gap:12px}
+.modes{display:flex;align-items:center;background:#eef1f5;padding:4px;border-radius:14px;gap:3px}
+.modes a{display:flex;align-items:center;justify-content:center;gap:9px;min-width:128px;height:41px;color:#596779;text-decoration:none;border:1px solid transparent;font-size:15px;font-weight:600;border-radius:11px}
+.modes svg{stroke-width:2}
+.modes a:hover{color:#202d40;background:#ffffff83}
+.modes a[aria-current=page]{color:var(--fg);border-color:#e4e7ed;background:white;box-shadow:0 2px 5px #26395713}
+.modes a[aria-current=page] svg{color:var(--hot);stroke-width:2.2}
+.tools,#mixerTools,.localTag{justify-self:end}
+.localTag,.actions{display:flex;gap:10px;align-items:center;color:var(--soft);font-size:13px}
+.actions button{height:37px;border-radius:9px;padding:0 12px;gap:7px}
+.actions button:hover,#shortcuts:hover,#openLibrary:hover{color:var(--hot)}
+.actions [data-action=presets]{border:1px solid var(--line);background:white}
+.actions [data-action=export],#download{background:#242e3e;color:#fff;border-color:transparent}
+.actions [data-action=export]:hover,#download:hover,#download[aria-expanded=true]{background:#39485e;color:#fff}
+.actions button:disabled{opacity:.52;cursor:wait}
+#download svg.down{color:#c8d1dc}
+.brand{font-size:23px;font-weight:700;letter-spacing:-1px}
+article,aside,.parts,.project,#drop{box-shadow:var(--shadow)}
+#openMixer{font:600 12px/1.4 "Microsoft YaHei UI",sans-serif;letter-spacing:0;color:#b74115;text-decoration:none;margin-left:6px;padding-left:12px;border-left:1px solid #edc6b7}
+#openMixer:hover{text-decoration:underline}
+#openMixer svg{display:none}
+.hasMixer,#projectCount{font-size:11px;color:#a83b12;margin-left:8px;padding:2px 6px;border-radius:5px;background:#ffede3}
+.eyebrow{font:600 12px/1.5 "Microsoft YaHei UI",sans-serif;letter-spacing:.06em;flex-wrap:wrap}
+#mixView{width:min(1450px,93%);padding-bottom:20px}
+#projectView{max-width:1120px;margin:clamp(28px,4vh,52px) auto;padding-bottom:40px}
+.intro h1{font-size:34px;margin:0 0 6px;letter-spacing:.01em}
+.intro p,#hint,#drop span{color:var(--soft)}
+.projectGrid{display:grid;gap:26px;margin-top:26px}
+.projectGrid h2{margin:0 0 15px}
+#projectCount{font:13px var(--mono);background:#e6ebf1;color:#455163;margin:0}
+#projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.project,#drop{display:flex;flex-direction:column;border-radius:19px;min-height:310px;color:var(--fg);text-decoration:none;background:white;border:1px solid var(--line);padding:25px}
+.project{gap:20px;justify-content:space-between;min-width:0}
+.projectTitle,.projectFoot{display:flex;align-items:center;gap:15px}
+.projectTitle>div{flex:1;min-width:0}
+.projectTitle strong{display:block;font-size:19px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.projectTitle small,.projectTitle time,.projectFoot{font-size:13px;color:var(--soft)}
+.projectTitle .art,.importArt{width:54px;height:54px;border-radius:11px}
+.importArt{display:grid;place-items:center;background:var(--tint);color:var(--hot)}
+.projectFoot{justify-content:space-between}
+.projectFoot b{color:#bc3f11;font-size:14px}
+.preview{display:grid;gap:3px;min-height:135px;background:#f6f8fb;border-radius:10px;padding:13px 12px}
+.preview div{display:flex;align-items:center;gap:1px;background:linear-gradient(transparent 48%,#dde2e9 48% 52%,transparent 52%)}
+.preview i{background:currentColor;flex:1;min-width:0;border-radius:2px}
+#drop{cursor:pointer;border:1.5px dashed #bdc8d5;justify-content:center;align-items:center;gap:9px;text-align:center}
+#drop svg{width:54px;height:54px;color:var(--hot);background:var(--tint);padding:8px;border-radius:15px;margin-bottom:8px}
+#drop b{font-size:18px}
+#drop strong{background:var(--hot);color:white;border-radius:9px;padding:10px 20px;margin-top:14px}
+#drop.over,#drop:hover,.project:hover{border-color:#fe996e;box-shadow:0 6px 22px #bc53120d}
+#hint{margin-top:13px;font-size:12px;text-align:center}
+#drop:focus-visible{outline:2px solid var(--hot)}
+@media(max-width:1000px){
+  .modes a{min-width:105px}.actions{gap:4px}.actions button{padding:0 9px}
+  #mixView{width:96%}.appBar{width:96%}
+  .projectGrid{gap:16px}.project,#drop{padding:19px}
+}
+@media(max-height:820px) and (min-width:861px){
+  .appBar{min-height:67px}.appHeader{margin-bottom:16px}.modes a{height:35px}
+}
+@media(max-width:860px){
+  #shortcuts{display:none}.appBar{width:94%}
+  .brand{font-size:20px;gap:6px}.brand svg{width:28px}
+  .actions button svg{display:none}.modes a{min-width:93px;font-size:14px}
+  .appHeader{margin-bottom:18px}
+  .tools{gap:12px}
+}
+@media(max-width:760px){
+  .appBar{grid-template-columns:1fr auto;gap:8px;padding:10px 0 12px}
+  .modes{grid-column:1/-1;grid-row:2}
+  .modes a{flex:1;height:36px}
+  .actions button{height:32px;padding:0 7px;font-size:12px}
+  .projectGrid{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:24px}
+  #projectView{margin-top:24px}.intro h1{font-size:27px}
+  .project,#drop{min-height:245px;padding:17px}.preview{min-height:110px}
+  .projectTitle strong{font-size:16px}.projectTitle .art,.importArt{width:44px;height:44px}
+  #mixView{width:94%}
+}
+@media(max-width:520px){
+  .brand{font-size:18px}.brand svg{width:25px}
+  .localTag{font-size:12px}.tools{gap:9px}.eyebrow{font-size:11px;gap:4px}
+  #openMixer{margin:0;padding-left:6px;font-size:11px}
+  #openLibrary{font-size:13px}
+}
+@media(max-width:395px){
+  .brand{font-size:16px;gap:4px}.actions button{padding:0 5px}
+  .actions{gap:1px}.appBar{column-gap:2px}
+  .actions button[data-action=reset]{font-size:11px}
+}
+
+.song small.byline{display:flex;align-items:center}
+.byline span:first-child{overflow:hidden;text-overflow:ellipsis}
+.hasMixer{flex-shrink:0;font-size:10px;padding:1px 5px}
+.info h1{text-wrap:balance}
+#projects,.projectGrid,.projectGrid section{min-width:0}
+@media(min-width:761px){
+  #drop{min-height:116px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 20px;justify-items:start;text-align:left;padding:24px 34px}
+  #drop svg{grid-row:1/3;margin:0}
+  #drop strong{margin:0;grid-column:3;grid-row:1/3}
+  #drop b{font-size:16px;align-self:end}
+  #drop span{align-self:start;font-size:13px}
+  #hint{text-align:left;margin-top:10px}
+}
+@media(max-width:760px){
+  #projects{grid-template-columns:minmax(0,1fr);gap:14px}
+  #drop{min-height:190px;padding:14px;gap:5px}
+  #drop b{font-size:16px}
+  #drop strong{margin-top:6px}
+}
+@media(max-width:465px){
+  .info h1:lang(zh-CN){font-size:clamp(21px,6.95vw,31px);letter-spacing:0}
+  .projectTitle{gap:10px}
+  .projectTitle small{font-size:11px}
+  .projectTitle strong{font-size:15px}
+  .projectTitle time{font-size:12px}
+}
+</style>
+</head>
+<body data-start="library">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 36 36"><path d="M3 15v7m6-13v18M15 4v28M21 11v14M27 7v20m6-14v9" stroke-width="3.8"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M3 4v16M8 4v16m5-16v16m3-15 5 14"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="6.9"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5.5 9h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M5.5 12.2h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M8 15.4h8"/></symbol>
+  <symbol id="i-violin" viewBox="0 0 24 24"><path d="M16.7 11.4c1.6-1.2 1.9-3.4.1-5.2s-4-1.5-5.2.1c.6 1.2-.6 3.5-3.2 2.7C3 8.5.6 14.7 5 19s10.5 1.9 10-3.4c-.8-2.6 1.5-3.8 2.7-3.2Z"/><path d="M7 17 21 3m-2.6-.2 2.8 2.8M7.5 12l4.5 4.5M3 21l2-2"/></symbol>
+  <symbol id="i-guitar" viewBox="0 0 24 24"><path d="m14 8 5-6 3 3-6 5M17 5l2 2M14.2 7.8C10 4 7.5 7.8 7 10c-4 .6-6.8 5.2-2.4 9.5C9 23.8 13.5 21 14 17c2.3-.6 6-3.2 2-7.2Z"/><circle cx="11.4" cy="12.6" r="1.8"/><path d="m6 15.5 2.5 2.6"/></symbol>
+  <symbol id="i-piano" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M7 13v7m5-7v7m5-7v7"/><path d="M7 5v8m5-8v8m5-8v8" stroke-width="3"/></symbol>
+  <symbol id="i-backing" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></symbol>
+  <symbol id="i-tempo" viewBox="0 0 24 24"><path d="M19 12l2 8H3L8 4h7l1.2 4M7 16h10M12 16l8-13"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.7c0-1.5 1.4-2.3 2.7-1.5l12 7.3a1.75 1.75 0 0 1 0 3l-12 7.3C7.4 21.6 6 20.8 6 19.3Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5v14l11-7z" fill="currentColor"/><path d="M19 5v14" stroke-width="2.7"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 24 24"><path d="M4 5v14l10-7zM19 5v14"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7m3-10a9.5 9.5 0 0 1 0 13"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m-5 0 5-5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M3 11V9q0-4 4-4h13l-3-3m3 3-3 3m4 5v2q0 4-4 4H4l3 3m-3-3 3-3"/></symbol>
+</svg>
+<header class="appHeader"><div class="shell appBar">
+  <div class="brand"><svg><use href="#i-mark"/></svg>MusicStudio</div>
+  <nav class="modes" aria-label="工作区">
+    <a id="modeLibrary" href="#library"><svg><use href="#i-library"/></svg>曲库</a>
+    <a id="modeMix" href="#projects"><svg viewBox="0 0 24 24"><path d="M5 3v4m0 5v9M12 3v11m0 5v2M19 3v6m0 5v7M2 9.5h6m1 7h6m1-5h6"/></svg>多音轨</a>
+  </nav>
+  <div class="tools" id="libraryTools">
+    <button id="openLibrary" aria-controls="library" aria-expanded="false"><svg><use href="#i-list"/></svg>选歌</button>
+    <button id="shortcuts" title="键盘快捷键" aria-label="键盘快捷键"><svg><use href="#i-keyboard"/></svg><span>快捷键</span></button>
+    <div class="export">
+      <button id="download" aria-expanded="false" aria-controls="files"><svg><use href="#i-download"/></svg>下载<span>作品</span><svg class="down"><use href="#i-down"/></svg></button>
+      <div id="files" hidden></div>
+    </div>
+  </div>
+  <div id="mixerTools" hidden></div>
+  <div class="localTag" hidden><i class="status"></i>本地工作区</div>
+</div></header>
+<main id="libraryView" class="shell">
+  <div class="scrim" hidden></div>
+  <aside id="library" aria-label="本地曲库">
+    <div class="libTop">
+      <h2><svg><use href="#i-library"/></svg>我的曲库 <span id="count"></span></h2>
+      <button class="sq" id="closeLibrary" aria-label="关闭曲库"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <label class="search"><svg><use href="#i-find"/></svg><input id="search" type="search" placeholder="搜索歌曲或歌手" aria-label="搜索歌曲或歌手" autocomplete="off"></label>
+    <div id="list"></div>
+    <div id="noResults" hidden>没有匹配的歌曲<button id="clear">清空搜索</button></div>
+    <div class="libBottom"><span class="status"></span>本地曲库<span id="total"></span></div>
+  </aside>
+  <div class="workspace">
+    <article aria-label="播放器">
+      <div class="hero">
+        <div class="info">
+          <div class="eyebrow"><svg><use href="#i-backing"/></svg>正在播放<a hidden id="openMixer"><svg viewBox="0 0 24 24"><path d="M5 3v4m0 5v9M12 3v11m0 5v2M19 3v6m0 5v7M2 9.5h6m1 7h6m1-5h6"/></svg>进入混音台 ↗</a></div>
+          <h1 id="title"></h1>
+          <div class="meta"><span id="artist"></span><span><svg><use href="#i-note"/></svg><span id="key"></span></span><span><svg><use href="#i-tempo"/></svg><span id="bpm"></span></span></div>
+        </div>
+        <nav aria-label="演奏版本" id="versions"></nav>
+        <div class="turntable" aria-hidden="true">
+          <div class="disc">
+            <div class="grooves"></div>
+            <div class="label">
+              <svg viewBox="0 0 110 110" class="print">
+                <defs><path id="arc" d="M14 55a41 41 0 0 1 82 0"/><path id="arc2" d="M9 55a46 46 0 0 0 92 0"/></defs>
+                <circle cx="55" cy="55" r="51" fill="none" stroke-width=".8"/>
+                <circle cx="55" cy="55" r="34" fill="none" stroke-width=".55"/>
+                <text><textPath href="#arc" startOffset="50%">MUSIC STUDIO</textPath></text>
+                <text><textPath href="#arc2" startOffset="50%" id="engraving">STEREO • 01</textPath></text>
+                <path d="M9 55h6m80 0h6M46 34v4m4-7v10m5-13v16m5-13v10m4-7v4" stroke-width="2.6"/>
+                <text x="55" y="77" font-size="7">33 ⅓</text>
+              </svg>
+            </div>
+            <i class="pin"></i>
+          </div>
+        </div>
+      </div>
+      <div class="timeline">
+        <div class="seek">
+          <canvas aria-hidden="true"></canvas><div class="needle"></div>
+          <output id="hover" hidden></output>
+          <input id="seek" type="range" min="0" max="1" step=".01" value="0" aria-label="播放进度">
+        </div>
+        <div class="readout"><time id="now">00:00</time><span id="section"></span><time id="end">00:00</time></div>
+      </div>
+      <div class="transport">
+        <button id="jump" aria-label="跳至主旋律" title="跳至主旋律"><svg><use href="#i-jump"/></svg><span>跳至主旋律</span></button>
+        <div class="center">
+          <button class="sq" id="prev" aria-label="上一曲" title="上一曲"><svg><use href="#i-next"/></svg></button>
+          <button id="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="sq" id="next" aria-label="下一曲" title="下一曲"><svg><use href="#i-next"/></svg></button>
+        </div>
+        <div class="volume">
+          <button id="mute" aria-label="静音"><svg><use href="#i-volume"/></svg></button>
+          <input type="range" id="vol" aria-label="音量" min="0" max="1" step=".01" value=".8">
+        </div>
+      </div>
+      <div id="error" role="alert" hidden></div>
+    </article>
+    <section class="parts" aria-label="段落导航">
+      <div class="partTop">
+        <h2><svg><use href="#i-list"/></svg>段落导航</h2>
+        <button id="loop" role="switch" aria-checked="false" title="重复播放当前段落"><svg><use href="#i-loop"/></svg>段落循环<i></i></button>
+      </div>
+      <div id="cues"></div>
+    </section>
+  </div>
+</main>
+<dialog id="help">
+  <div class="partTop"><h2>键盘快捷键</h2><button class="sq" aria-label="关闭快捷键"><svg><use href="#i-x"/></svg></button></div>
+  <dl>
+    <div><dt>播放 / 暂停</dt><dd><kbd>空格</kbd></dd></div>
+    <div><dt>后退 / 前进 5 秒</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div>
+    <div><dt>上一曲 / 下一曲</dt><dd><kbd>Shift</kbd> + <kbd>←</kbd><kbd>→</kbd></dd></div>
+    <div><dt>按显示顺序切换版本</dt><dd><kbd>1</kbd> — <kbd>4</kbd></dd></div>
+    <div><dt>段落循环</dt><dd><kbd>L</kbd></dd></div>
+    <div><dt>静音</dt><dd><kbd>M</kbd></dd></div>
+    <div><dt>搜索曲库</dt><dd><kbd>/</kbd></dd></div>
+  </dl>
+</dialog>
+<section id="projectView" class="shell" hidden>
+  <div class="intro"><h1>多音轨</h1><p>打开分轨工程，或导入本地音频。</p></div>
+  <div class="projectGrid">
+    <section><h2><svg><use href="#i-library"/></svg>我的工程 <span id="projectCount"></span></h2>
+      <div id="projects"></div>
+    </section>
+    <section><h2><svg><use href="#i-backing"/></svg>新建混音</h2>
+      <label id="drop" tabindex="0">
+        <svg viewBox="0 0 64 64"><path d="M32 40V13m-10 10 10-10 10 10M11 38v9q0 5 5 5h32q5 0 5-5v-9" stroke-width="3"/></svg>
+        <b>拖放音频文件到这里</b><span>可多选 WAV、MP3、FLAC，按起点对齐</span>
+        <strong>选择音频文件</strong><input type="file" id="imports" multiple accept="audio/*" hidden>
+      </label>
+      <p id="hint" role="status">文件仅在本地处理，刷新前请导出混音。</p>
+    </section>
+  </div>
+</section>
+<section id="mixView" class="shell" hidden></section>
+<template id="mixTemplate"><style>*{box-sizing:border-box}
+:host{display:block;color-scheme:light;--line:#dfe5ec;--soft:#5c6a7d;--orange:#da4d1d;--mono:Consolas,monospace;--left:246px;--right:312px}
+
+button,input,select{font:inherit;color:inherit;accent-color:var(--orange)}
+button,select,a,input[type=range]{cursor:pointer}
+button,a,header,.actions,.transport,.headline,.foot,.strip,.bar,.row,.line,.bar label{display:flex;align-items:center}
+button,a{justify-content:center;gap:8px;text-decoration:none;color:inherit}
+button,select,input[type=text]{border:1px solid #dce3eb;border-radius:8px;padding:0 14px;height:36px;background:#f7f9fc;font-size:13px}
+button:hover,a:hover{color:#b74012;border-color:#eb9e7e}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+button.primary{background:var(--orange);color:white;font-weight:650;border:none}
+svg:not([hidden]){display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header,.headline,.foot,.strip,.bar,.row{justify-content:space-between}
+.actions,.transport,.headline,.foot,.strip,.bar,.row,.line,.bar label{display:flex;align-items:center}
+button,a{justify-content:center;gap:8px;text-decoration:none;color:inherit}
+button,select,input[type=text]{border:1px solid #dce3eb;border-radius:8px;padding:0 14px;height:36px;background:#f7f9fc;font-size:13px}
+button:hover,a:hover{color:#b74012;border-color:#eb9e7e}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+button.primary{background:var(--orange);color:white;font-weight:650;border:none}
+svg:not([hidden]){display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header,.headline,.foot,.strip,.bar,.row{justify-content:space-between}
+header{height:73px;border-bottom:1px solid var(--line)}
+#back{font-size:13px;color:var(--soft)}
+#back b{font-size:21px;letter-spacing:-1px;color:#1e2a3b}
+#back svg{width:31px;height:31px;color:var(--orange)}
+#back span{margin:0 8px;color:#55565d}
+.actions,.transport,.line,.row{gap:10px}
+#reset,#home,#loop,#close,#clear{background:none;border:0;color:var(--soft);padding:0 9px}
+#reset:hover,#clear:hover,#loop[aria-pressed=true]{color:var(--orange)}
+.headline{padding:4px 6px 23px;gap:20px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,2.3vw,34px);line-height:1.3;margin:4px 0 6px}
+.tag{color:var(--orange);letter-spacing:.12em;font-size:12px;font-weight:600}
+.tag span{color:#626e80;letter-spacing:0;margin-left:8px}
+#meta,.time,.foot,.knobs,.ruler,dialog p{color:var(--soft);font-size:13px}
+#play{width:52px;height:52px;border-radius:50%;padding:0}
+#play svg{width:24px;height:24px}
+.transport svg{width:22px;height:22px}
+.time{font:14px var(--mono);margin-left:10px}
+.time strong{color:#1e2a3b;font-size:26px;font-weight:500}
+.time small{display:block;color:var(--orange);font:13px/1.5 "Microsoft YaHei UI",sans-serif}
+.master{width:178px;font-size:12px}
+.master output{float:right;font-family:var(--mono)}
+.meter{display:grid;gap:3px;margin-top:5px}
+.meter i{background:linear-gradient(90deg,#66c8a8 0 68%,#ffc576 81%,#ff735d 95%);height:3px;clip-path:inset(0 100% 0 0)}
+#cues{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 13px;scrollbar-width:thin}
+#cues button{white-space:nowrap;color:#465568;background:#fff;border:1px solid transparent;height:31px;font-size:12px;padding:0 12px}
+#cues [aria-current=true]{color:#b2390c;background:#ffede4;border-color:#ffbc9c}
+#desk{border:1px solid var(--line);border-radius:14px;background:#fff;position:relative;overflow:hidden}
+.grid{display:grid;grid-template-columns:var(--left) minmax(0,1fr) var(--right)}
+.ruler{height:42px;background:#f8f9fb}
+.strip{padding:0 15px;gap:7px}
+#clear{font-size:12px;padding:3px;height:26px}
+.strip b{color:#354156}
+.channel{border-top:1px solid var(--line);height:clamp(68px,9vh,100px);--accent:var(--color)}
+.channel .strip{box-shadow:inset 3px 0 var(--color)}
+.badge{display:grid;place-items:center;background:color-mix(in srgb,var(--color) 13%,transparent);color:var(--color);width:34px;height:34px;border-radius:9px}
+.badge svg{width:21px;height:21px}
+.names{flex:1;min-width:0}
+.names strong{font-size:14px;display:block}
+.names small,.names select{font-size:11px;color:var(--soft);display:block;margin-top:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.names select{height:21px;padding:0 3px;border:0;border-radius:4px;color:#af3b10;background:#fff1e9}
+.ms{font:bold 12px var(--mono);height:27px;width:27px;padding:0;color:#47566a;border-radius:6px}
+.ms[aria-pressed=true]{background:#ff897d;color:#2a1511;border-color:transparent}
+.solo[aria-pressed=true]{background:#fed37e}
+.lane{position:relative;cursor:crosshair;touch-action:none;background:#fff;border-inline:1px solid var(--line);min-width:0;overflow:hidden}
+canvas{width:100%;height:100%;display:block;position:absolute;inset:0}
+.off canvas{opacity:.21}
+.off .badge{filter:grayscale(1)}
+#ticks{font:11px var(--mono);cursor:pointer}
+#ticks span{position:absolute;bottom:9px;white-space:nowrap;padding-left:5px;border-left:1px solid #c3ccd6}
+#playhead{position:absolute;pointer-events:none;background:#d44716;width:1.5px;top:0;bottom:0;box-shadow:0 0 6px #f7895833}
+#playhead:before{content:"";position:absolute;top:0;left:-5px;width:11px;height:13px;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%);background:#d44716}
+.knobs{display:grid;align-items:center;grid-template-columns:36% 1fr;gap:19px;padding:0 18px}
+.knobs label{display:flex;flex-direction:column;gap:1px;min-width:0}
+.knobs output{font:12px var(--mono);color:#354459}
+.knobs output small{color:var(--soft);margin-left:4px}
+.knobs .pan{--accent:#647589}
+input[type=range]{width:100%;appearance:none;margin:0;background:transparent;height:22px;--track:linear-gradient(90deg,#dfe4eb var(--lo),var(--accent,var(--orange)) var(--lo) var(--hi),#dfe4eb var(--hi))}
+input[type=range]::-webkit-slider-runnable-track{background:var(--track);height:4px;border-radius:4px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:6px;background:#fff;margin-top:-4px;box-shadow:0 0 0 1px #9ba9b9,0 2px 4px #20314e28}
+input[type=range]::-moz-range-track{background:var(--track)}
+.foot{margin:15px 2px;font-size:12px;gap:10px;flex-wrap:wrap}
+#status{color:#187054}
+dialog{background:#fff;padding:24px;border:1px solid #dce1e8;border-radius:16px;width:min(430px,94vw);color:#1e2a3b;box-shadow:0 24px 96px #28395822}
+dialog::backdrop{background:#26304466}
+h2{font-size:19px}
+#close{font-size:24px}
+#content{display:grid;gap:12px;margin-top:16px}
+#content input[type=text]{width:100%;min-width:0}
+#content button{white-space:nowrap}
+#content .row{border-top:1px solid #e5e8ef;padding-top:10px}
+#content .row span{flex:1;overflow-wrap:anywhere}
+#content .line>*{flex:1}
+#content a{color:#bb4216;font-size:13px}
+#content .note{font-size:11px;text-align:center;color:#697484}
+@media(max-width:1120px){:host{--left:209px;--right:246px}.strip{padding:0 10px;gap:5px}.knobs{padding:0 14px;gap:15px}.badge{width:29px;height:31px}}
+@media(max-width:850px){:host{--left:158px;--right:175px}.badge{display:none}.knobs{gap:10px;padding:0 10px}.master{width:118px}.transport{gap:3px}.time{margin-left:2px}.time strong{font-size:20px}.headline{gap:5px}.strip{padding:0 7px}.names select{padding:0}.foot span+span{display:none}}
+@media(max-width:680px){
+
+.ruler .knobs,.ruler b{display:none}
+.headline{padding:16px 2px 10px;flex-wrap:wrap;gap:9px}h1{font-size:22px}#meta,.tag{font-size:11px}
+.master{width:100%;display:flex;align-items:center;gap:10px}.master label{flex:none}.master output{margin-left:8px}.meter{width:100px;margin:0;background:#e7ebef}
+.transport{display:grid;grid-template-columns:repeat(3,auto)}#play{width:39px;height:39px}.time{grid-column:1/-1;font-size:12px;text-align:center}.time strong{font-size:16px}.time small{display:none}
+:host{--left:107px;--right:0px}.grid{grid-template-columns:var(--left) 1fr}.ruler{height:35px}
+.channel{height:98px;grid-template-rows:53px 44px}.channel .strip{grid-row:1/3;display:grid;grid-template-columns:1fr 1fr;padding:8px 11px}.names{grid-column:1/3}.ms{width:33px;height:29px}
+.knobs{grid-column:2;grid-template-columns:35% 1fr;gap:12px}.knobs label{gap:0}.knobs output{font-size:11px}.knobs .pan output:before{content:"声像 ";color:var(--soft)}
+#playhead{display:none}.lane{border-right:none}
+}
+.replace{padding:0;border:0;background:none;display:block;color:var(--soft);font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%;height:21px;margin-top:2px}
+.replace:hover{color:var(--color)}
+@media(max-width:680px){.channel .lane:after{content:"";position:absolute;left:var(--cursor);top:0;bottom:0;width:1px;background:var(--orange)}}
+
+[hidden]{display:none!important}
+.names strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+
+:host{color:#1a2331;font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif}
+.tag{display:flex;gap:10px;align-items:center}
+.tag a{font-size:13px;letter-spacing:0;font-weight:550;gap:4px;color:#4a586d}
+.tag a svg{width:15px;height:15px}
+.tag span{background:#e5eaf1;color:#4c596a;padding:2px 7px;border-radius:5px;margin:0}
+#desk{box-shadow:0 4px 15px #29395206;border-radius:16px}
+#play:hover{background:#c94016;color:white}
+#cues button{border:1px solid #dce2ea}
+#cues button:hover{border-color:#feb59a}
+#cues button[aria-current=true]{background:#ffede4;color:#ae3b0f;border-color:#f9af8a}
+.lane{background:white}#ticks{background:#f8f9fb}
+main h1{overflow-wrap:anywhere}
+.headline>div:first-child{min-width:0}
+.master,.transport{flex-shrink:0}
+@media(max-width:680px){.headline>div:first-child{max-width:54%}.tag{gap:4px}.tag span{font-size:10px}.headline{padding:0 0 12px}.master{width:100%}}
+</style>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+<symbol id="brand" viewBox="0 0 36 36"><path d="M3 15v7m6-13v18M15 4v28M21 11v14M27 7v20m6-14v9" stroke-width="3.8"/></symbol>
+<symbol id="playMark" viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pauseMark" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="5"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M3 11V9q0-4 4-4h13l-3-3m3 3-3 3m4 5v2q0 4-4 4H4l3 3m-3-3 3-3"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M4 3h12l5 5v13H3V3Zm3 0v7h9V3M7 21v-7h10v7"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+<symbol id="backing" viewBox="0 0 24 24"><path d="M4 9v6m4-10v14m4-16v18m4-16v14m4-10v6"/></symbol>
+<symbol id="lead" viewBox="0 0 24 24"><path d="M5 10v4m4-9v14m4-17v20m4-16v12m4-8v4"/></symbol>
+<symbol id="strings" viewBox="0 0 24 24"><path d="M16.7 11.4c1.6-1.2 1.9-3.4.1-5.2s-4-1.5-5.2.1c.6 1.2-.6 3.5-3.2 2.7C3 8.5.6 14.7 5 19s10.5 1.9 10-3.4c-.8-2.6 1.5-3.8 2.7-3.2Z"/><path d="M7 17 21 3m-2.6-.2 2.8 2.8M7.5 12l4.5 4.5M3 21l2-2"/></symbol>
+<symbol id="piano" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 13v7m5-7v7m5-7v7"/><path d="M7 5v8m5-8v8m5-8v8" stroke-width="3"/></symbol>
+<symbol id="guitar" viewBox="0 0 24 24"><path d="m14 8 5-6 3 3-6 5M17 5l2 2M14.2 7.8C10 4 7 7 7 10c-4 .6-6.8 5.2-2.4 9.5C9 23.8 13.5 21 14 17c2.3-.6 6-3.2 2-7.2Z"/><circle cx="11.4" cy="12.6" r="1.8"/><path d="m6 15.5 2.5 2.6"/></symbol>
+<symbol id="bass" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></symbol>
+<symbol id="drums" viewBox="0 0 24 24"><ellipse cx="12" cy="10" rx="10" ry="3.5"/><path d="M2 10v7C2 22 22 22 22 17V10M8 10 4 2M13 9l8-7M5 13l4 7 4-6 4 6 3-7"/></symbol>
+</svg>
+<main>
+<section class="headline">
+<div><div class="tag"><a href="#projects"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg>全部工程</a><span id="count"></span></div><h1></h1><p id="meta"></p></div>
+<div class="transport">
+<button id="home" title="回到开头" aria-label="回到开头"><svg viewBox="0 0 24 24"><path d="M5 4v16"/><path d="m19 5-11 7 11 7Z" fill="currentColor"/></svg></button>
+<button id="play" class="primary" aria-label="播放"><svg><use href="#playMark"/></svg></button>
+<button id="loop" title="循环当前段落" aria-label="循环当前段落" aria-pressed="false"><svg><use href="#repeat"/></svg></button>
+<div class="time"><strong id="time">00:00</strong> / <span id="duration"></span><small id="section"></small></div>
+</div>
+<div class="master"><label for="volume">监听音量 <output id="volumeLabel"></output></label>
+<input type="range" id="volume" min="0" max="100" value="80">
+<div class="meter"><i></i><i></i></div></div>
+</section>
+<div id="cues" aria-label="段落导航"></div>
+<div id="desk">
+<div class="grid ruler"><div class="strip"><b>音轨</b><button id="clear">清除 M / S</button></div><div id="ticks" class="lane"></div><div class="knobs"><span>声像</span><span>音量 · dB</span></div></div>
+<div id="rows"></div>
+<div id="playhead"></div>
+</div>
+<div class="foot"><span id="status" role="status"></span><span>M 静音　 S 独奏　 双击推子归位　 空格播放 / 暂停</span></div>
+</main>
+<dialog id="modal"><div class="bar"><h2></h2><button id="close" aria-label="关闭">×</button></div><div id="content"></div></dialog>
+</template>
+<template id="toolsTemplate">
+  <button data-action="reset">重置</button>
+  <button data-action="presets"><svg><use href="#i-list"/></svg>混音方案</button>
+  <button data-action="export"><svg><use href="#i-download"/></svg>导出</button>
+</template>
+<audio preload="metadata"></audio>
+
+<script>
+const songs=[{"id":"lantern","tracks":[{"id":"violin","label":"小提琴","src":"output/lantern/violin.mp3","files":{"MP3":"output/lantern/violin.mp3","主奏 MIDI":"output/lantern/violin.mid"},"wave":[2,54,62,60,58,63,59,53,63,60,53,48,42,37,35,60,55,49,61,62,57,54,60,58,53,53,50,46,54,75,76,74,75,73,70,72,75,72,69,72,73,71,75,72,69,65,66,59,58,68,67,67,68,71,70,69,85,81,79,75,71,68,65,71,68,66,68,73,72,70,70,68,70,73,69,64,62,68,58,61,41,37,37,95,95,89,85,79,77,73,75,73,73,76,72,72,74,81,75,71,76,75,72,69,72,73,69,71,71,68,79,83,78,74,74,74,69,73,73,70,76,70,70,68,79,74,72,75,77,80,76,86,80,82,81,80,79,82,100,95,91,88,77,75,70,80,77,75,83,84,77,86,82,78,78,79,80,75,76,78,75,73,78,79,78,87,85,81,79,79,75,74,76,77,76,75,71,67,81,89,88,86,82,85,85,79,81,79,77,77,74,70,69,77,76,74,71,70,68,63,68,75,75,72,72,68,67,65,64,63,62,61,57,39,27,25,24,23,21,19,16,11,8,6,6,5,4,3,2,2,2,2,2,2,2,2,2,2,2,2]},{"id":"guitar","label":"木吉他","src":"output/lantern/guitar.mp3","files":{"MP3":"output/lantern/guitar.mp3","主奏 MIDI":"output/lantern/guitar.mid"},"wave":[2,52,60,57,56,61,57,51,61,58,51,46,41,35,34,58,53,47,59,60,55,52,58,56,51,51,48,45,61,79,77,74,70,68,67,74,80,79,78,79,77,77,80,78,75,70,67,65,63,75,75,73,78,75,70,70,84,83,80,83,78,76,74,73,71,69,70,72,71,71,70,71,69,71,67,63,62,57,54,54,53,44,39,99,97,94,91,80,78,73,80,79,77,81,80,74,79,84,74,69,66,64,63,63,73,75,70,71,71,70,84,85,78,74,75,75,70,77,68,63,66,64,61,61,83,82,76,76,79,80,76,90,81,79,76,75,69,80,100,98,94,91,82,75,78,85,82,85,89,82,77,88,82,77,70,66,64,60,76,81,78,74,77,77,79,87,81,78,78,78,75,74,86,88,87,85,79,77,89,88,82,82,87,89,86,89,86,80,78,75,70,66,77,81,82,76,72,65,62,68,67,59,57,52,49,48,45,45,42,40,39,37,37,34,30,25,23,22,21,18,15,11,7,6,5,5,4,3,2,2,2,2,2,2,2,2,2,2,2,2]},{"id":"piano","label":"钢琴","src":"output/lantern/piano.mp3","files":{"MP3":"output/lantern/piano.mp3","主奏 MIDI":"output/lantern/piano.mid"},"wave":[2,52,59,57,55,60,57,51,61,58,51,46,40,35,34,58,52,47,58,59,55,52,58,56,51,50,48,44,60,82,74,67,69,63,60,75,77,69,68,85,78,69,82,83,70,61,55,45,39,78,72,64,76,80,70,66,93,88,78,75,67,61,67,78,71,64,83,79,70,74,81,74,66,66,57,54,53,52,44,43,40,38,37,100,93,85,91,93,85,74,91,85,74,68,59,50,59,86,76,68,69,65,61,62,77,74,66,85,78,72,83,86,78,74,84,76,67,84,85,73,68,58,50,50,90,84,73,82,83,79,71,93,80,74,62,59,51,70,98,91,83,78,77,85,87,91,80,74,87,75,69,84,91,78,71,69,68,59,85,79,71,79,88,81,76,97,89,82,86,85,78,72,89,82,72,69,59,52,79,93,85,81,92,89,84,82,88,79,72,66,60,55,75,82,78,69,61,53,48,43,47,41,39,37,35,34,34,33,32,32,29,29,26,26,24,23,23,22,20,18,15,11,7,6,5,5,4,3,2,2,2,2,2,2,2,2,2,2,2,2]},{"id":"backing","label":"纯伴奏","src":"output/lantern/backing.mp3","files":{"MP3":"output/lantern/backing.mp3"},"wave":[2,63,72,69,68,74,69,62,74,71,62,56,49,43,41,70,64,57,71,72,66,63,70,68,62,62,58,54,64,76,74,67,72,66,65,65,64,55,56,65,60,57,71,69,63,58,55,46,38,54,47,43,52,52,47,57,89,82,77,73,68,62,60,61,56,53,51,48,44,54,58,52,51,58,51,48,51,51,43,45,45,43,42,100,89,83,83,78,73,68,74,68,61,62,57,50,69,86,76,70,72,69,64,60,57,51,49,55,54,49,77,80,70,66,60,58,49,68,66,59,66,62,56,59,87,80,74,72,67,72,66,74,62,59,61,63,58,81,100,91,86,82,79,68,72,74,66,66,68,63,57,85,82,77,73,72,76,64,71,64,59,61,60,57,61,80,70,64,65,64,58,63,65,60,54,64,53,46,80,88,87,85,79,78,75,75,71,65,61,59,55,49,60,74,73,67,61,55,51,48,53,53,51,47,43,39,36,33,31,30,29,30,28,29,28,28,28,27,25,22,18,13,9,7,7,6,5,4,2,2,2,2,2,2,2,2,2,2,2,2]}],"seconds":24.0,"mixer":"#mix/lantern","artist":"MusicStudio","start":2.8709167464711642,"title":"灯火小径","key":"D","bpm":88,"cues":[["前奏",0],["主题",2.762],["变奏",10.944],["收束",19.126]]},{"id":"kite","tracks":[{"id":"violin","label":"小提琴","src":"output/kite/violin.mp3","files":{"MP3":"output/kite/violin.mp3","主奏 MIDI":"output/kite/violin.mid"},"wave":[2,35,58,59,57,65,63,51,53,58,51,46,43,45,53,58,58,51,47,59,56,49,59,59,53,53,59,52,43,71,71,68,67,81,82,85,68,79,73,75,83,84,79,91,91,93,94,85,74,71,76,84,86,79,75,82,78,95,92,89,89,77,71,66,77,78,76,79,83,81,81,87,86,86,88,85,83,78,63,58,51,80,73,77,82,92,90,81,75,82,82,78,80,79,80,84,73,79,76,94,92,86,82,86,83,79,79,75,69,60,57,55,88,67,61,66,80,78,77,77,86,87,89,81,79,69,84,88,83,86,87,90,84,82,80,76,79,83,84,89,100,92,82,81,80,83,67,74,75,76,79,81,80,81,90,87,84,90,84,86,86,68,59,59,84,73,73,87,96,96,89,83,90,86,80,78,75,83,80,72,76,86,96,94,87,85,90,83,89,89,85,83,85,87,77,71,74,75,74,75,74,70,69,67,72,72,74,69,66,71,76,75,72,75,79,80,79,79,76,58,32,19,15,13,11,8,7,7,6,5,4,3,2,2,2,2,2,2,2,2]},{"id":"guitar","label":"木吉他","src":"output/kite/guitar.mp3","files":{"MP3":"output/kite/guitar.mp3","主奏 MIDI":"output/kite/guitar.mid"},"wave":[2,32,54,55,53,60,58,48,49,54,47,43,40,42,49,53,53,47,44,55,52,46,55,55,49,49,55,49,39,66,65,63,67,85,82,78,69,70,62,68,79,80,75,92,90,88,88,82,74,77,79,79,76,76,72,75,73,90,85,83,80,76,81,79,80,72,72,78,81,81,79,93,92,92,89,81,80,78,72,67,55,77,69,69,87,86,81,70,76,78,77,80,80,78,77,78,70,78,87,90,88,83,76,78,76,80,80,78,73,69,65,53,82,62,57,59,73,72,60,83,91,88,87,81,78,78,92,93,89,88,88,86,91,89,85,82,80,77,76,87,100,94,90,87,79,80,82,84,81,84,82,70,68,74,89,83,81,83,77,80,85,72,64,57,77,67,75,91,90,86,84,86,81,80,83,72,70,74,74,69,73,87,91,88,91,86,87,80,91,86,80,88,84,84,76,80,75,76,74,69,67,64,60,66,76,77,74,71,75,72,76,75,74,73,72,71,67,67,65,62,55,42,28,17,14,11,8,7,6,5,5,3,3,2,2,2,2,2,2,2]},{"id":"piano","label":"钢琴","src":"output/kite/piano.mp3","files":{"MP3":"output/kite/piano.mp3","主奏 MIDI":"output/kite/piano.mid"},"wave":[2,31,52,53,52,59,56,46,48,52,46,41,39,41,48,52,52,46,43,53,51,45,53,54,48,48,53,47,38,64,64,61,62,78,87,90,81,75,66,71,80,75,69,86,89,86,82,73,78,78,88,78,70,76,74,77,70,96,91,84,79,77,80,79,84,73,66,76,78,73,74,88,85,77,80,73,67,64,58,55,46,74,75,84,91,95,87,75,79,75,72,72,81,72,68,70,71,80,92,93,84,83,86,87,80,83,82,72,66,61,57,52,80,60,55,61,75,87,83,80,78,70,71,68,80,78,92,84,77,82,84,78,76,85,78,68,83,81,76,84,100,89,79,72,69,81,80,84,76,70,82,78,71,73,89,81,74,77,68,67,71,64,59,56,77,83,84,96,89,84,83,86,85,78,82,80,70,72,71,78,77,93,91,85,87,85,79,70,87,81,75,84,85,83,70,84,79,71,64,58,51,46,42,48,70,63,62,55,58,72,68,66,71,73,69,65,59,53,49,44,40,37,31,26,21,16,12,9,6,5,4,3,2,2,2,2,2,2,2,2]},{"id":"backing","label":"纯伴奏","src":"output/kite/backing.mp3","files":{"MP3":"output/kite/backing.mp3"},"wave":[2,39,66,67,65,74,71,58,60,65,58,52,49,51,60,65,65,58,54,67,64,56,67,67,60,60,67,59,48,80,80,77,74,73,78,66,70,65,54,66,70,67,62,88,88,83,83,75,72,68,70,67,61,74,74,81,75,92,79,73,72,70,72,67,69,62,60,74,71,68,70,82,77,74,77,67,65,65,61,65,58,69,67,66,88,90,84,78,75,77,76,72,66,60,62,71,68,63,77,81,75,71,66,69,66,65,60,50,55,62,65,62,100,75,69,66,60,76,64,73,66,61,71,68,65,53,83,80,75,77,72,73,68,72,61,51,66,65,69,84,99,84,77,75,75,75,66,61,47,47,69,64,60,70,86,79,72,82,70,70,79,71,65,65,72,67,65,86,84,81,74,71,71,65,68,55,47,65,67,58,52,86,84,81,81,70,72,66,77,70,58,63,62,67,47,52,53,51,46,47,43,40,40,36,35,34,32,31,30,29,29,27,27,25,24,24,22,22,20,19,18,15,14,11,10,8,8,7,6,6,5,3,2,2,2,2,2,2,2,2]}],"seconds":18.0,"mixer":"#mix/kite","artist":"MusicStudio","start":2.4613629637685124,"title":"风筝来信","key":"C","bpm":116,"cues":[["前奏",0],["主题",2.104],["变奏",8.311],["收束",14.518]]}];
+const projects={"lantern":{"id":"lantern","title":"灯火小径","artist":"MusicStudio","bpm":88,"key":"D","seconds":24.0,"cues":[["前奏",0],["主题",2.762],["变奏",10.944],["收束",19.126]],"rate":48000,"backing_hash":"a32b3d4606e0147465af457937525240adabaf9417633c506e818f4cf147a2d2","base":0.8175230479731235,"leads":[{"id":"lead-violin","label":"小提琴","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,34,53,65,71,73,73,74,76,77,77,78,77,77,77,77,77,78,79,79,79,77,75,77,77,76,76,78,78,79,75,70,72,74,79,79,75,76,78,78,77,78,78,79,80,81,80,79,78,75,74,73,81,83,83,82,81,84,85,87,86,87,86,87,86,86,86,83,82,81,81,82,82,83,84,85,86,85,85,83,82,83,85,85,82,82,81,80,81,83,86,89,88,85,81,77,75,76,78,78,78,78,78,73,76,77,78,77,78,78,79,78,80,79,78,78,79,78,77,76,82,84,83,84,85,85,86,86,84,85,85,84,83,83,81,80,79,79,81,81,78,79,79,80,78,77,81,79,79,78,79,81,80,79,80,80,80,79,79,80,79,77,78,79,79,78,78,77,77,76,76,79,78,76,77,77,79,80,80,81,80,80,80,81,83,84,82,78,80,85,83,85,83,85,87,86,85,85,85,86,85,84,82,82,81,79,81,87,85,85,83,79,78,77,79,78,79,81,80,81,79,78,79,80,79,81,82,83,81,81,79,80,80,79,81,83,84,83,80,79,80,81,79,80,81,83,82,80,78,78,78,77,78,78,80,78,72,68,59,56,50,45,35,22,23,22,18,18,18,18,17,16,23,40,58,69,74,76,77,79,79,81,81,81,80,80,77,77,75,76,81,83,79,82,84,84,82,82,83,82,83,83,82,80,78,75,74,76,79,81,76,75,76,76,76,75,76,75,74,75,75,75,76,77,77,77,76,75,79,80,78,75,73,78,75,74,74,72,72,73,73,70,79,85,82,81,81,78,77,77,77,77,79,79,81,82,81,81,81,78,79,77,77,76,80,81,81,81,81,78,76,75,74,71,76,77,83,94,94,92,96,97,100,99,97,98,97,96,93,93,93,93,94,78,85,84,86,88,89,90,89,89,87,86,84,84,85,85,85,86,85,81,86,89,88,88,83,82,82,82,84,83,80,76,76,75,79,78,77,78,78,80,79,78,77,77,78,77,77,78,78,75,73,77,83,87,85,82,83,84,85,86,84,83,85,85,86,87,88,88,90,93,92,88,92,90,88,91,92,86,83,86,88,90,89,84,83,84,88,88,89,89,93,95,95,93,91,91,87,85,84,84,87,87,86,86,83,84,82,81,82,82,84,85,85,86,86,84,85,84,83,82,83,88,86,83,84,84,85,86,84,85,86,85,83,83,83,84,86,86,84,85,82,82,83,84,84,85,86,86,86,83,77,78,82,83,81,85,83,79,80,82,81,80,80,80,80,79,82,80,79,79,80,81,80,79,78,78,78,76,71,50,73,86,90,90,90,90,89,82,50,55,71,81,82,83,83,82,83,85,85,83,84,81,80,76,77,88,86,87,87,86,88,90,90,90,90,89,90,90,90,89,86,85,83,83,86,94,92,95,96,88,92,89,91,92,92,92,91,93,92,92,94,96,97,92,93,94,96,94,94,90,91,93,89,87,87,91,90,86,85,85,86,84,82,84,85,84,87,84,85,87,82,83,79,88,90,86,87,86,87,85,86,86,86,86,86,83,85,86,88,83,91,95,93,92,92,92,93,95,96,94,94,93,95,94,96,96,95,97,92,83,85,81,80,82,81,82,82,82,81,81,82,80,81,79,77,77,77,90,90,89,87,87,85,83,83,84,83,86,86,86,86,87,86,84,85,84,83,87,88,88,86,86,85,84,83,80,79,82,83,81,89,86,87,88,90,90,90,90,89,89,88,88,87,87,85,84,85,87,88,88,88,90,91,91,92,93,92,89,88,89,91,90,89,85,90,84,84,84,83,81,87,86,85,85,83,85,86,86,83,82,83,82,86,90,90,90,90,87,80,81,81,80,86,87,86,86,85,79,81,78,76,75,76,73,74,74,72,74,75,76,75,73,75,74,74,76,77,75,76,77,77,76,76,76,76,76,75,76,79,78,79,75,76,76,76,76,76,77,80,80,80,75,77,77,76,77,76,78,80,81,80,75,77,77,77,77,77,77,80,81,81,75,77,77,76,77,76,77,80,80,80,74,76,76,75,76,75,76,79,79,79,73,75,74,74,74,74,75,78,77,77,72,73,73,73,72,72,72,74,72,67,59,52,45,37,29,22,22,21,20,20,20,19,19,15,13,12,12,12,9,7,10,10,9,8,9,9,7,8,8,6,6,6,6,5,5,5,5,4,4,4,3,4,4,3,3,2,3,3,3,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"backing":1.0},{"id":"lead-guitar","label":"木吉他","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,78,77,77,77,76,75,74,71,69,67,65,63,62,62,62,62,62,60,59,58,58,56,56,55,55,55,54,54,53,53,52,51,50,91,76,81,76,75,78,74,76,74,74,69,70,67,67,66,64,64,62,88,89,80,75,72,75,76,74,74,74,72,71,69,68,67,64,63,62,91,82,78,70,73,72,74,73,71,70,68,64,64,61,59,59,59,59,57,57,57,56,57,57,56,56,54,53,51,51,52,53,91,90,85,76,72,74,75,76,77,76,70,73,69,67,67,64,65,64,87,83,80,77,76,74,71,69,67,66,64,63,62,62,60,60,58,58,86,90,76,73,73,74,71,73,72,71,68,69,65,64,62,62,62,61,60,60,58,58,57,56,56,55,55,54,54,53,52,51,51,82,82,79,75,72,71,70,68,69,69,67,68,67,66,65,65,65,74,78,76,72,76,73,72,72,70,70,70,69,68,67,66,65,65,66,82,72,70,72,73,71,71,70,68,68,67,66,64,64,65,62,62,63,61,62,61,60,60,59,59,58,56,57,56,56,57,56,56,55,54,54,54,53,52,52,52,52,52,52,51,50,50,49,48,48,48,48,48,47,46,44,42,39,37,34,32,29,27,25,22,19,17,72,73,75,77,77,75,75,75,72,71,70,70,70,68,68,68,68,95,93,88,80,79,78,76,79,77,76,73,73,70,68,67,66,66,64,95,85,81,77,74,73,73,72,74,74,73,70,69,69,67,65,65,65,63,63,62,62,61,61,61,61,60,59,58,58,58,57,56,54,84,84,81,79,79,78,77,73,71,69,67,66,64,64,64,63,63,62,60,58,58,57,57,56,56,56,55,55,54,53,52,51,50,49,80,82,81,76,75,75,76,74,73,73,72,72,71,71,71,69,67,85,72,71,72,72,71,70,69,67,69,67,66,64,65,64,62,62,66,95,91,85,78,82,78,72,73,71,67,65,64,64,62,63,57,74,75,69,73,69,70,68,70,66,67,64,64,62,61,60,59,58,58,92,84,78,77,75,72,69,68,67,67,67,65,63,62,60,59,58,57,56,56,57,57,57,57,54,54,54,54,53,52,53,55,55,74,91,79,72,74,77,78,76,73,72,69,69,67,65,64,63,64,80,73,72,71,71,74,77,76,71,72,69,66,66,64,61,60,59,59,93,86,84,81,79,77,76,73,72,69,69,65,64,64,64,63,62,61,59,59,58,58,57,56,56,56,55,55,54,53,52,51,50,49,84,88,77,77,73,77,74,74,73,70,71,68,69,68,69,67,67,66,65,64,62,62,60,58,44,72,71,70,68,69,70,72,69,80,90,85,81,80,82,79,78,77,77,74,71,70,70,70,68,67,84,100,88,80,78,75,73,71,72,71,71,70,68,69,68,67,67,66,70,87,86,80,78,76,81,74,75,71,72,71,68,69,68,70,67,65,67,68,67,63,64,65,65,63,62,61,60,59,58,59,58,77,72,80,83,77,78,72,73,71,73,70,70,70,68,68,66,65,63,83,75,72,75,75,75,72,71,71,70,69,68,68,67,67,68,82,78,78,80,72,72,73,72,72,72,70,67,68,68,66,66,67,74,85,81,76,78,74,75,72,72,72,71,68,70,68,67,66,65,65,63,97,89,86,80,79,80,79,77,75,73,71,70,69,70,68,67,66,67,66,66,65,64,63,61,60,59,59,58,57,57,56,56,57,96,82,84,80,79,78,75,72,73,73,70,69,68,66,66,65,88,84,80,78,81,83,84,82,80,78,76,76,75,74,73,72,71,71,69,96,93,77,79,79,76,76,76,73,74,72,71,70,69,69,66,67,66,63,64,61,62,62,60,60,59,59,59,57,57,55,54,55,54,96,88,81,78,76,79,79,77,76,75,73,72,70,68,68,66,64,66,64,65,63,62,62,60,60,60,60,60,59,59,58,57,57,55,54,55,55,55,55,54,53,52,51,50,49,50,50,51,50,50,49,48,47,46,45,45,46,46,46,45,44,43,42,42,41,41,42,42,42,41,40,39,38,38,37,37,37,37,37,37,36,35,34,33,33,33,33,33,33,33,32,31,30,30,30,30,30,30,29,29,28,27,27,27,26,26,25,24,23,21,19,18,16,15,14,12,11,9,8,6,6,5,4,4,4,4,4,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"backing":0.9605057770917624},{"id":"lead-piano","label":"钢琴","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,71,74,74,74,73,70,68,67,64,62,60,59,56,55,53,51,49,47,47,46,42,40,38,37,36,36,36,36,35,35,35,33,32,68,75,74,73,71,69,66,65,65,65,61,60,59,57,56,51,51,52,81,81,80,78,77,77,73,71,72,70,68,65,64,64,63,58,58,56,83,91,87,80,80,76,73,70,64,61,59,56,53,51,48,47,44,42,41,40,37,35,34,33,32,33,33,31,30,31,31,30,61,73,71,70,69,69,66,65,66,63,60,59,59,59,59,56,54,53,86,88,87,82,82,79,77,74,72,68,65,63,64,62,60,56,55,52,73,81,83,77,75,73,72,71,70,67,64,63,63,60,57,55,54,53,50,48,47,47,45,45,46,43,41,38,36,35,35,34,33,69,68,68,67,64,62,62,62,60,60,58,57,56,57,57,55,52,74,81,82,81,79,76,75,75,72,68,64,62,60,57,57,54,55,53,75,86,85,81,80,78,77,74,72,73,71,70,68,66,65,64,61,59,56,56,56,54,53,49,48,46,46,44,41,39,38,38,36,35,35,33,33,32,31,29,29,28,28,27,26,27,26,25,25,25,24,24,24,23,23,22,21,21,20,19,19,19,19,18,18,18,17,69,74,74,70,73,68,69,65,65,63,60,61,57,54,52,53,51,66,87,85,81,79,78,77,76,75,74,71,70,68,67,63,59,58,58,76,81,84,82,80,75,73,74,73,72,68,66,64,64,62,61,58,56,53,52,51,49,48,45,42,40,40,38,39,36,34,32,31,30,49,77,79,79,77,74,74,71,69,68,65,62,58,56,54,53,53,52,51,49,45,43,43,42,40,40,39,39,38,37,37,36,34,33,70,73,72,69,67,67,66,64,63,61,62,60,58,56,56,55,54,85,85,85,83,80,78,75,75,73,73,70,66,70,67,66,62,59,60,87,95,93,88,84,88,85,81,78,74,78,69,70,64,63,82,89,86,85,83,78,77,75,73,72,69,66,68,64,60,58,57,56,53,88,94,93,88,88,84,79,73,68,67,63,62,59,58,55,50,48,47,44,43,42,43,44,44,42,40,39,38,36,33,30,31,31,53,86,84,85,82,80,77,73,68,65,63,56,54,53,51,50,50,81,84,78,78,78,74,73,72,71,71,68,65,65,62,62,60,58,56,84,85,86,86,86,84,82,78,74,72,71,66,63,58,56,56,54,53,52,48,47,44,44,42,43,43,42,42,40,40,39,37,35,33,65,79,79,75,72,72,71,67,67,65,62,63,63,61,57,55,56,54,52,50,50,48,46,45,45,80,81,76,78,73,66,64,61,67,93,90,89,87,88,85,81,82,81,78,75,73,68,65,61,60,84,85,86,83,79,79,73,74,71,69,68,65,63,63,62,60,57,55,57,85,86,88,73,85,69,82,78,76,77,70,72,56,64,58,60,60,55,55,51,52,46,48,47,44,44,41,41,40,39,39,37,69,78,78,73,75,72,72,69,68,68,63,65,61,61,62,55,58,55,87,81,83,84,78,79,75,75,76,74,72,69,66,64,64,61,60,95,91,93,90,89,84,88,84,82,81,81,81,77,78,76,73,68,94,100,86,88,84,82,86,79,81,73,78,74,74,68,70,62,65,62,79,91,88,86,83,80,82,78,78,75,73,73,69,71,66,62,61,60,56,54,53,50,48,47,47,45,43,41,39,38,37,37,35,86,84,85,84,81,78,75,72,72,68,69,65,64,61,60,57,67,83,81,81,78,77,76,76,74,73,70,69,66,65,64,63,61,59,58,81,90,90,86,81,78,84,78,76,74,73,74,71,70,66,66,64,61,59,59,57,57,55,51,51,48,46,46,44,41,40,39,38,37,73,76,72,72,73,70,69,67,67,66,62,61,61,62,58,57,55,54,51,50,48,48,44,42,40,39,38,38,35,34,32,31,29,29,28,27,26,26,25,26,26,26,26,27,28,28,29,28,27,27,27,26,26,26,26,26,26,25,25,25,26,26,27,27,27,27,27,27,28,27,27,27,27,27,27,27,27,26,26,25,25,24,24,23,23,23,22,22,21,21,21,20,19,19,18,17,17,16,16,16,15,15,15,14,14,13,13,12,11,11,10,10,10,9,9,8,8,8,7,7,7,6,6,6,6,5,5,5,5,5,4,4,4,3,3,3,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"backing":0.9549925762636351}],"tracks":[{"id":"piano","label":"钢琴","wave":[0,0,0,0,0,0,75,74,79,82,81,87,87,88,90,90,88,88,87,84,81,72,66,90,89,87,88,91,92,99,100,98,85,83,90,92,91,79,73,63,97,97,94,90,88,84,81,80,79,79,78,74,70,71,70,69,70,76,75,72,70,65,63,60,55,54,53,51,53,54,54,52,48,49,67,88,83,86,83,78,79,74,77,71,70,68,70,68,64,66,61,97,95,95,94,90,94,98,89,88,89,84,80,78,78,74,75,72,86,87,87,88,83,82,85,82,87,85,84,81,76,75,72,66,65,66,69,69,70,70,69,67,63,62,60,59,58,59,59,58,58,57,60,62,65,78,73,73,74,77,76,78,74,68,70,64,73,66,65,69,69,71,69,69,66,66,57,64,62,49,61,58,57,51,59,54,50,58,59,51,56,55,55,54,56,54,50,53,52,51,51,50,49,47,59,57,57,60,55,52,57,51,57,55,56,46,50,50,51,52,48,65,59,58,57,46,60,52,53,50,54,46,48,45,50,42,47,45,45,46,45,47,48,44,47,46,49,45,49,43,47,45,47,42,41,59,54,58,53,45,53,46,50,49,44,46,44,43,44,41,39,42,53,49,45,47,46,48,47,47,43,43,41,40,40,38,40,38,37,53,58,71,77,69,60,73,75,62,66,73,59,62,67,55,61,62,54,59,59,53,56,55,55,47,53,48,52,50,46,48,44,45,44,60,63,58,59,59,54,56,51,56,52,52,48,50,49,46,48,46,58,47,52,57,46,50,51,49,44,46,46,46,42,45,46,39,43,57,55,47,52,51,45,47,49,44,47,45,46,46,43,44,40,45,52,50,52,50,47,49,48,45,46,45,42,43,42,41,41,39,42,56,56,56,53,50,52,50,48,50,47,44,45,45,42,42,42,43,44,56,52,46,53,46,47,51,46,45,46,43,42,38,42,40,39,46,67,81,79,78,84,85,85,82,75,68,68,67,67,68,68,69,75,77,77,74,72,69,65,61,56,58,57,56,55,55,54,53,53,52,57,57,56,55,53,53,53,53,51,48,45,44,45,47,48,46,52,55,57,55,52,50,45,41,40,39,40,40,42,42,41,39,39,37,54,75,93,76,79,71,73,77,76,79,81,72,76,61,65,58,55,61,61,60,63,58,60,59,60,58,59,60,58,57,56,55,53,50,56,55,54,50,51,50,50,52,53,54,54,55,53,52,49,46,48,55,54,52,51,52,51,50,48,46,47,48,47,46,43,42,42,42,53,64,88,81,73,73,74,70,72,70,66,65,61,60,60,58,55,54,51,49,52,54,51,50,50,49,49,53,53,52,51,50,48,47,56,58,61,61,61,56,53,53,52,47,46,46,45,43,41,44,43,57,54,52,50,49,47,48,47,47,43,42,43,42,40,40,38,42,57,53,66,71,63,68,60,65,79,66,60,72,71,58,63,61,65,68,62,69,58,61,63,55,66,61,56,59,62,55,51,54,60,53,64,59,63,61,61,55,62,53,55,51,50,56,52,48,53,47,46,51,55,61,56,48,51,52,46,48,47,41,47,52,37,44,37,38,58,68,57,70,81,62,71,83,76,55,76,75,59,69,71,59,61,65,54,52,52,58,48,49,54,50,46,50,46,43,45,44,40,40,43,52,52,50,48,48,46,44,45,45,42,41,40,43,41,40,41,50,44,40,49,47,38,44,45,37,39,42,36,33,41,38,35,33,52,58,72,73,75,74,74,74,75,74,69,63,62,62,62,64,64,69,69,68,65,64,66,67,68,66,64,63,61,60,60,59,57,55,67,67,65,62,59,60,61,63,63,61,57,58,57,57,56,53,53,49,58,60,59,61,60,55,48,46,45,44,44,43,43,45,47,45,48,68,66,76,73,64,70,70,64,69,65,62,67,55,63,60,46,64,59,56,57,57,57,52,55,55,52,51,46,51,49,47,51,52,54,64,65,50,62,61,58,58,52,57,56,43,53,55,48,53,50,50,59,53,56,52,55,53,52,51,55,49,49,49,48,51,46,45,47,54,75,83,79,79,72,74,72,72,67,74,58,68,58,64,61,67,55,60,53,50,56,56,55,56,57,52,53,48,49,51,51,52,51,64,64,61,58,56,54,51,51,51,53,54,55,55,53,52,51,50,57,57,57,57,58,58,59,58,57,54,53,54,54,52,50,49,47,57,70,68,65,81,82,78,81,79,80,79,81,79,81,78,74,75,71,69,67,64,60,56,54,57,58,57,55,54,55,57,57,55,53,55,55,53,52,59,58,59,57,59,62,63,69,72,71,65,67,69,67,64,63,57,58,59,60,59,56,57,59,57,54,51,49,46,46,44,40,39,39,38,38,36,38,40,40,39,36,38,38,32,31,32,33,34,31,29,29,29,31,31,30,27,26,25,27,27,30,30,30,27,25,24,23,22,24,25,25,23,24,25,25,24,23,22,22,22,22,21,21,21,20,20,19,20,20,18,18,18,18,18,18,17,17,17,17,16,16,15,15,15,15,15,15,14,13,12,11,11,11,11,10,10,10,10,10,10,10,10,9,8,8,8,8,8,8,7,7,7,7,7,7,7,6,5,4,4,3,3,3,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"guitar","label":"木吉他","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18,62,60,58,57,55,53,52,51,50,50,48,47,47,46,46,45,66,65,69,63,68,66,65,59,61,54,55,51,49,48,46,46,44,66,76,74,72,70,67,66,63,60,57,52,50,47,44,43,43,42,60,68,71,61,65,63,57,58,58,51,48,44,42,43,43,41,40,42,73,66,62,61,60,59,57,55,54,53,51,49,48,48,48,47,47,64,66,59,68,57,65,59,60,53,54,48,48,45,45,44,41,55,67,65,64,61,60,58,56,53,51,49,47,45,44,43,43,42,47,65,69,64,60,62,53,56,55,50,45,43,41,41,42,39,38,39,64,72,63,69,64,65,61,49,56,48,50,48,47,45,46,45,43,59,59,56,56,54,51,51,48,47,44,40,41,40,40,39,38,37,65,64,62,61,61,59,60,61,60,58,56,54,50,49,48,47,45,70,67,61,62,64,64,56,56,56,54,47,42,43,42,40,37,36,70,69,70,64,61,66,65,62,59,57,52,51,49,48,46,45,45,61,59,58,55,53,52,50,48,47,44,43,42,43,42,41,39,42,73,72,70,68,67,66,65,64,63,59,57,53,51,50,49,48,46,65,69,66,65,59,63,62,60,52,49,47,45,42,39,40,39,38,65,64,63,64,64,63,62,60,56,54,52,49,48,45,45,45,44,61,69,65,65,65,64,59,56,54,48,45,43,42,42,42,42,40,67,71,70,67,64,64,61,58,55,51,48,47,44,42,41,41,40,62,60,59,58,56,55,54,54,53,51,48,46,42,40,39,38,38,73,69,63,64,64,59,65,60,57,54,54,50,47,50,49,47,47,60,63,62,60,58,59,57,54,51,48,47,46,46,47,46,44,43,55,67,65,63,62,61,61,59,57,54,51,48,47,47,46,45,44,72,67,64,67,63,58,60,60,54,52,49,45,42,42,40,41,39,38,68,86,88,77,87,78,67,76,73,74,79,82,82,79,75,72,70,68,65,63,65,62,58,59,55,69,65,61,52,48,42,44,44,41,65,86,83,77,77,77,75,70,69,65,63,62,59,57,62,63,52,56,57,56,52,50,45,42,44,47,43,45,37,33,23,20,17,44,55,74,100,93,81,81,79,80,78,69,82,65,81,72,79,72,71,67,62,67,63,67,68,66,62,53,49,54,46,39,39,42,40,34,41,64,69,66,63,69,57,67,61,64,62,59,57,56,55,49,46,37,50,44,48,43,42,46,46,45,46,41,39,33,27,21,16,14,64,74,84,61,64,69,74,66,62,68,67,61,67,66,57,68,61,57,51,65,54,55,62,57,56,55,53,49,40,37,40,38,39,35,50,65,71,71,76,59,67,70,61,62,60,64,63,56,56,56,40,35,47,49,42,41,49,45,47,46,41,46,39,33,30,20,15,16,50,62,67,63,65,71,73,71,67,61,61,66,66,63,58,54,55,55,52,54,52,54,52,50,48,50,48,54,46,40,39,40,38,37,53,65,64,69,64,67,63,63,59,55,51,49,48,50,49,48,43,44,54,50,42,43,45,46,47,44,42,37,37,35,27,20,17,14,61,61,59,59,55,55,54,53,51,50,50,48,48,47,46,45,44,58,69,71,61,65,54,61,50,57,47,47,42,42,44,41,42,41,71,71,69,66,65,65,61,60,57,52,51,48,45,44,44,44,43,59,73,69,67,67,64,63,61,56,51,49,43,40,41,40,39,39,73,76,71,74,66,72,68,55,61,53,56,53,52,52,50,50,47,59,61,57,58,55,57,56,55,52,52,49,46,46,45,45,44,43,71,72,70,68,64,63,62,60,56,53,51,49,47,45,44,44,44,43,70,65,68,65,58,61,60,54,52,48,45,43,43,42,41,41,39,60,54,61,58,67,69,65,65,55,58,58,56,56,57,54,53,49,45,45,43,48,46,42,38,42,44,47,46,44,41,39,41,41,38,37,36,40,40,38,35,35,37,38,39,40,40,37,36,34,32,31,32,32,32,30,29,31,31,31,33,33,32,31,29,27,26,24,25,26,25,25,26,26,25,26,26,26,25,24,22,21,20,20,20,20,20,22,22,22,22,22,22,22,21,18,17,17,16,15,15,15,16,16,17,16,16,16,16,16,14,13,13,13,12,12,11,11,11,11,11,11,12,12,11,11,11,10,9,9,9,9,9,9,8,8,9,9,9,9,9,8,7,6,6,4,4,3,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"strings","label":"弦乐群","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,13,19,26,30,32,34,38,45,50,53,55,56,58,58,55,57,58,58,62,65,67,69,64,60,56,60,61,60,61,64,65,62,62,59,56,57,58,59,61,64,67,67,65,62,59,56,56,55,57,64,70,67,64,61,61,60,60,60,58,65,69,69,64,63,63,65,65,64,59,60,67,66,63,64,67,67,67,65,63,62,65,65,64,64,65,66,66,61,56,63,65,64,64,64,63,63,63,64,61,65,64,63,62,61,62,65,66,67,56,63,65,64,63,64,66,67,67,63,57,64,66,65,64,63,63,65,67,64,59,57,60,60,59,59,61,64,62,61,61,60,56,65,65,58,61,66,56,63,69,60,75,64,68,65,69,62,66,61,69,67,69,60,67,62,71,64,71,71,59,69,66,64,68,64,70,71,72,67,64,70,70,62,73,67,74,58,65,59,69,71,66,73,69,72,69,64,66,66,63,67,61,71,58,72,61,64,66,62,64,67,65,68,67,62,64,66,61,70,68,64,63,66,58,69,63,71,71,64,66,61,67,64,69,67,69,72,64,73,71,66,67,70,65,72,59,70,58,74,66,71,72,64,69,68,63,70,65,70,71,64,67,55,68,61,65,66,66,70,65,66,67,61,62,64,63,64,63,60,61,62,57,60,52,65,55,70,58,66,65,66,67,60,64,62,61,65,67,68,62,61,64,66,65,66,65,60,63,66,62,60,63,64,64,64,67,67,64,63,63,68,67,64,59,61,66,68,68,60,62,62,63,62,63,61,60,67,68,64,60,60,63,62,60,65,60,58,58,66,70,59,66,58,66,73,56,66,65,67,58,68,70,67,70,62,68,62,59,62,65,67,64,65,64,69,65,60,62,62,62,61,60,61,66,68,68,63,63,63,63,61,61,65,68,70,64,60,62,61,59,60,60,63,66,68,66,60,58,62,65,64,69,69,70,71,73,63,73,80,75,79,87,89,96,95,95,87,90,87,90,84,82,93,94,84,83,86,87,90,86,90,94,94,83,88,90,93,93,93,90,90,85,80,91,94,96,94,91,92,92,88,85,92,96,94,94,89,86,85,83,94,96,96,96,88,83,81,85,90,98,94,90,98,81,84,97,81,99,95,93,92,95,86,90,94,89,90,87,84,82,83,84,91,92,85,87,89,83,79,82,82,86,89,87,86,92,85,87,81,80,81,83,83,84,82,88,86,87,88,86,85,85,87,88,85,86,85,87,88,87,85,86,87,92,89,83,79,82,77,83,80,90,78,77,82,90,74,95,100,80,91,89,99,90,96,92,84,91,80,88,84,91,89,88,86,85,81,95,89,86,95,84,82,86,86,84,91,97,93,96,88,88,88,83,86,89,98,93,96,87,90,92,89,89,97,92,96,91,88,87,91,89,88,97,93,98,92,89,85,87,79,94,89,94,95,86,91,92,96,89,89,92,82,95,84,87,78,83,82,83,90,93,93,94,95,96,89,89,88,83,86,86,89,88,91,91,87,88,91,89,85,84,87,84,85,80,83,85,84,90,90,83,82,91,93,90,86,84,85,87,88,87,86,87,86,83,78,76,71,75,70,74,66,69,69,65,66,64,62,62,65,57,62,63,61,64,57,65,61,60,59,66,57,68,58,59,64,63,58,61,62,68,64,65,60,58,68,61,58,66,62,65,61,59,62,67,62,60,57,69,59,54,60,67,66,58,64,61,65,60,60,60,71,56,64,55,66,64,64,64,61,61,58,62,58,62,64,66,59,63,59,61,57,56,64,66,69,66,65,60,65,62,62,57,60,65,69,67,63,65,66,64,57,57,63,65,66,63,63,65,66,65,60,60,63,64,63,61,63,65,65,62,56,60,62,62,59,59,59,62,62,67,59,60,65,59,63,63,59,71,69,63,67,73,76,67,75,66,63,63,61,59,65,68,65,60,63,66,67,66,66,66,65,64,60,67,69,70,69,69,66,63,61,65,67,71,71,70,69,68,61,63,67,67,70,70,68,64,64,62,67,67,67,67,68,62,60,64,65,68,66,66,67,65,59,66,67,70,68,65,62,63,61,63,68,69,71,71,62,58,61,63,67,69,69,69,68,63,65,66,66,66,69,67,65,59,61,66,65,64,65,66,63,58,59,64,62,63,61,62,63,62,55,59,63,63,56,55,56,56,53,52,58,60,57,49,47,47,46,46,50,50,50,46,42,43,41,38,35,35,33,31,26,24,24,22,18,16,10,10,9,8,9,9,8,7,5,5,5,5,5,5,5,4,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"bass","label":"电贝司","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,61,94,93,92,90,90,89,87,86,85,84,83,82,81,80,79,78,77,76,75,74,73,72,71,70,70,69,68,67,66,65,64,64,63,62,61,60,60,59,58,58,57,56,55,54,54,53,53,52,51,51,50,49,49,48,47,47,46,46,45,45,44,43,43,42,42,41,41,40,40,39,39,38,38,37,37,36,36,35,35,35,34,34,33,33,33,32,32,31,31,30,30,30,29,29,29,28,28,27,27,27,27,26,26,25,25,25,25,24,24,24,23,23,23,23,22,22,22,21,21,21,21,20,20,20,20,19,19,19,19,18,18,18,17,13,6,15,96,95,94,92,91,90,88,86,85,85,84,82,81,80,79,78,76,75,74,73,72,71,70,69,68,67,66,66,65,63,63,62,61,60,59,58,58,56,56,55,54,54,53,52,52,51,50,49,49,48,47,46,46,45,44,44,43,43,42,41,41,40,40,39,39,38,38,37,36,36,36,35,34,34,34,33,32,32,32,31,31,30,30,30,29,29,28,28,27,27,27,26,26,26,25,25,25,24,24,24,23,23,22,22,22,21,21,21,21,20,20,20,20,19,19,19,18,18,18,18,17,17,17,17,16,16,16,16,16,15,15,15,14,11,5,1,98,97,96,95,93,92,91,89,89,88,86,85,84,83,82,81,80,79,77,76,75,74,73,72,71,70,69,69,68,67,66,65,64,63,63,62,61,60,59,59,58,57,56,55,55,54,53,52,52,51,50,50,49,48,48,47,46,46,45,45,44,44,43,42,42,35,22,7,94,94,93,91,90,89,88,87,86,85,84,83,82,80,79,78,77,77,76,75,74,73,72,71,70,69,68,67,67,66,65,64,63,62,62,61,60,59,59,58,57,57,56,55,54,54,53,52,52,51,50,50,49,48,48,47,47,46,46,45,44,44,43,43,40,31,18,4,77,100,98,97,95,94,93,92,90,89,87,87,86,84,83,82,81,79,78,77,76,75,74,73,72,71,70,69,68,67,66,65,64,63,62,62,60,60,59,58,57,56,55,51,40,16,1,0,0,0,0,61,75,74,74,73,72,71,70,69,68,68,66,66,65,64,57,34,12,96,95,93,92,90,89,89,87,86,85,84,83,81,80,80,78,77,76,75,74,73,72,72,70,70,68,68,67,66,65,64,63,62,61,61,60,59,58,57,57,56,55,54,36,21,4,0,0,0,0,0,77,77,76,74,74,72,72,71,70,69,68,67,66,65,62,49,99,98,97,95,94,93,92,90,89,88,87,85,84,83,82,80,79,78,77,76,75,74,73,72,70,70,69,68,67,66,65,64,63,62,61,61,60,59,58,57,57,55,55,49,34,14,0,0,0,0,0,0,74,73,72,71,70,69,69,68,67,66,65,64,64,63,59,46,22,97,96,95,93,92,91,90,88,87,86,85,84,83,82,81,80,79,78,76,75,74,73,72,71,70,69,69,68,67,66,65,64,63,63,62,61,60,59,59,58,57,56,55,49,32,11,0,0,0,0,0,77,77,75,74,73,72,71,70,69,68,67,66,65,64,58,43,23,97,96,95,94,93,91,90,89,88,86,86,84,83,82,81,80,79,78,76,76,75,74,73,72,71,70,69,68,67,66,66,64,63,63,62,61,60,59,59,58,57,57,56,55,54,53,53,52,51,50,50,49,48,48,47,47,46,45,45,44,44,43,43,42,41,32,15,4,28,95,94,93,92,91,90,88,87,86,85,84,83,82,81,80,79,78,77,76,75,74,73,72,72,71,70,68,68,67,66,65,65,64,63,62,61,60,60,59,58,57,57,56,56,55,54,53,52,52,51,51,50,49,49,48,48,47,46,46,45,45,44,44,43,39,28,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"drums","label":"鼓组","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,69,53,47,34,28,23,19,15,13,11,9,7,5,4,4,3,12,28,18,14,8,6,5,3,2,1,1,1,0,0,0,0,0,0,49,62,41,33,27,17,14,11,8,6,4,3,3,2,1,1,1,53,44,34,27,21,17,14,11,9,8,6,5,4,4,3,2,2,71,60,50,38,32,25,19,16,13,11,9,7,6,5,4,3,24,29,18,12,9,6,4,3,2,38,47,35,28,24,20,16,12,10,9,64,46,37,31,19,16,11,23,30,24,20,16,13,10,9,7,31,28,22,19,15,13,11,9,28,39,35,28,24,20,16,14,11,100,80,70,54,44,41,31,25,22,19,15,11,9,8,7,6,4,36,27,18,13,10,7,4,3,2,1,1,1,1,0,0,0,0,44,86,60,50,39,26,20,16,13,10,7,5,4,3,2,2,1,66,60,46,35,29,24,19,16,13,11,8,7,6,5,4,3,3,93,74,59,46,38,31,25,21,17,14,11,9,7,6,5,4,3,37,27,18,14,10,7,4,3,2,60,50,40,33,28,21,18,15,42,78,60,45,35,24,19,14,11,9,6,5,4,3,2,2,1,1,35,23,17,11,8,5,4,2,2,1,1,1,0,0,0,0,69,86,64,50,41,34,27,22,17,14,12,10,8,7,5,4,4,33,38,24,16,11,8,5,4,2,2,1,1,1,0,0,0,0,36,83,75,52,44,34,22,18,14,10,7,6,4,3,3,2,1,32,66,52,42,35,27,22,18,15,12,10,8,7,6,5,4,3,2,89,74,57,47,34,28,23,19,16,13,11,9,7,6,5,4,3,37,24,18,12,9,6,4,3,58,52,43,35,27,23,19,16,13,42,81,59,46,38,24,17,14,11,8,6,5,4,3,2,1,1,38,28,18,13,10,7,4,3,2,1,1,1,0,0,0,0,0,72,55,43,35,28,23,18,15,12,10,8,7,6,4,4,3,2,30,19,15,9,7,5,3,2,2,1,1,1,0,0,0,0,0,67,63,42,30,28,18,15,11,8,6,5,3,3,2,1,1,1,56,48,34,28,23,18,14,12,10,8,7,5,5,4,3,3,2,67,60,45,38,28,24,19,16,13,11,9,7,6,5,4,3,3,30,22,14,11,8,6,3,3,2,48,38,31,24,20,17,14,12,35,65,47,39,31,21,16,12,10,7,5,4,3,2,2,1,1,30,22,14,11,8,6,3,3,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"preview":true},"kite":{"id":"kite","title":"风筝来信","artist":"MusicStudio","bpm":116,"key":"C","seconds":18.0,"cues":[["前奏",0],["主题",2.104],["变奏",8.311],["收束",14.518]],"rate":48000,"backing_hash":"3e7e74350b81423ac6c19590e72e58fbfeb610144a5099c4edbfcd75d9da5cbe","base":0.8365656448328926,"leads":[{"id":"lead-violin","label":"小提琴","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,39,64,74,76,76,75,74,73,62,52,69,75,76,78,77,76,68,54,32,51,64,72,81,82,83,82,81,83,83,83,82,81,80,80,79,80,88,86,86,88,89,88,84,87,86,87,86,87,89,89,87,87,86,84,86,82,80,79,81,83,84,85,85,86,86,87,87,85,83,83,82,84,84,84,83,81,78,64,58,85,89,90,92,91,90,73,57,50,65,77,82,86,84,87,87,88,91,89,92,88,89,85,85,83,89,76,82,80,79,81,82,82,82,83,83,84,83,82,82,81,81,78,86,79,79,80,78,80,80,83,81,83,81,82,80,82,81,82,80,78,78,77,78,77,75,70,52,63,78,83,83,83,80,75,63,40,48,55,64,69,72,74,71,73,75,76,74,76,75,72,74,73,71,74,74,82,78,82,80,81,79,79,78,80,79,81,82,81,81,79,79,82,79,78,76,77,78,80,83,84,82,83,85,86,84,84,84,83,84,84,83,81,79,80,81,83,84,84,84,84,81,80,80,79,74,73,69,62,58,57,53,45,41,34,27,25,22,21,21,21,20,39,63,77,80,79,80,80,79,69,51,73,85,87,88,89,89,85,81,58,43,57,68,75,81,82,82,81,83,82,83,81,81,80,77,70,54,42,52,63,72,75,76,75,73,74,74,76,75,76,75,74,71,68,73,73,79,76,76,75,78,80,79,81,81,79,81,80,79,78,79,78,77,78,76,73,73,73,66,54,69,85,88,87,88,90,87,75,52,59,70,87,90,96,97,96,100,96,98,96,97,95,95,94,91,94,74,85,83,89,89,88,88,86,89,87,89,85,86,83,82,83,82,84,81,78,78,79,78,77,81,80,82,80,81,81,80,81,79,75,73,68,65,60,57,51,46,38,32,27,24,25,25,24,23,23,22,21,19,19,18,18,17,18,17,16,16,16,15,14,14,13,12,12,27,59,76,76,77,77,76,72,55,61,78,85,85,86,85,84,84,73,53,45,56,65,71,75,76,77,78,77,78,77,77,79,78,77,77,76,75,75,75,75,75,73,60,60,79,82,83,83,85,81,73,56,45,62,76,82,89,89,89,87,87,88,88,89,88,87,87,85,85,85,85,85,82,84,86,87,88,88,89,89,88,88,87,85,85,84,86,86,85,82,81,85,84,81,81,82,83,84,83,83,81,80,80,79,87,78,79,81,83,84,84,83,83,86,89,86,85,82,81,80,80,80,82,76,80,77,77,77,76,75,74,73,73,73,72,73,74,74,74,73,69,69,75,77,78,75,61,58,76,85,88,87,86,82,68,45,48,59,69,77,81,84,85,87,87,88,88,87,86,84,83,82,81,80,81,81,80,82,81,80,79,78,77,77,76,77,75,73,73,73,73,74,79,75,79,79,78,78,79,80,79,79,81,81,78,80,81,80,80,80,77,77,76,77,77,77,78,78,79,80,82,80,77,75,73,69,65,60,55,49,47,43,40,33,28,27,25,24,24,22,19,32,57,76,80,80,81,81,75,59,65,84,86,90,89,87,79,73,45,56,70,81,84,84,87,85,87,86,85,88,86,88,88,86,89,85,91,93,93,92,90,90,90,89,90,93,91,90,89,87,88,89,89,89,90,72,90,92,85,86,95,84,90,91,86,89,90,88,88,91,89,87,87,89,85,86,85,76,57,60,74,80,81,82,83,81,79,68,44,43,63,73,75,81,81,79,80,80,81,78,79,79,79,76,84,91,94,91,93,93,93,94,95,97,98,100,99,100,99,100,99,98,98,98,90,83,91,87,87,89,88,90,89,89,88,89,89,88,89,90,87,84,90,90,91,88,87,88,84,83,86,84,83,85,84,82,81,80,81,77,77,76,78,79,79,81,81,83,84,84,84,84,83,83,81,81,81,81,80,83,84,85,86,84,83,82,81,80,79,78,78,80,80,77,79,79,78,78,78,78,75,79,79,76,74,74,74,75,77,78,80,80,80,80,80,80,79,79,77,75,74,73,74,72,71,73,79,83,81,78,79,81,82,83,82,84,83,83,82,82,81,80,79,78,84,89,90,90,90,92,94,88,93,92,93,95,95,94,93,93,93,94,93,93,92,94,96,96,96,96,97,96,96,95,92,90,88,85,82,80,76,68,62,56,49,43,39,34,30,25,23,21,20,20,20,20,20,18,18,17,17,15,14,13,13,12,11,9,8,8,9,10,10,9,8,8,7,8,8,8,7,7,7,6,5,5,5,5,5,6,6,5,5,4,4,4,3,3,3,3,3,3,3,2,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],"backing":1.0},{"id":"lead-guitar","label":"木吉他","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,31,72,71,72,71,71,72,71,63,42,68,70,68,70,69,52,34,23,74,76,77,78,77,76,73,70,68,68,64,63,62,63,61,61,59,65,68,69,64,73,69,68,72,66,68,64,65,66,61,63,61,58,62,58,86,89,77,84,71,75,73,74,77,73,72,70,70,69,69,68,69,67,66,67,65,66,64,57,38,73,72,72,68,69,65,65,63,79,74,74,73,73,75,74,71,76,74,72,71,68,73,71,70,67,62,67,63,67,64,65,62,66,62,65,64,63,62,63,61,62,59,70,71,86,75,68,76,74,71,71,76,74,69,68,73,70,70,70,70,67,68,67,67,64,64,59,49,62,69,67,71,70,73,70,65,65,74,77,75,75,70,75,71,69,68,65,66,62,63,64,59,60,59,56,65,66,70,69,65,71,67,68,67,63,67,63,64,62,60,61,61,70,83,74,77,73,73,74,73,74,75,74,74,72,73,71,74,70,72,70,70,72,67,69,66,68,66,66,64,64,64,63,63,62,62,61,61,61,59,59,57,56,55,53,52,48,47,44,42,39,37,34,68,71,70,69,68,68,69,57,44,68,69,69,70,68,71,69,67,61,94,76,80,79,77,76,76,74,72,73,65,66,63,62,41,31,32,73,72,71,72,71,71,72,72,70,71,69,67,65,64,62,61,59,70,72,80,76,71,72,78,71,71,75,68,69,67,66,64,63,63,62,63,63,60,62,61,60,57,47,49,72,71,74,69,75,71,69,60,89,82,74,73,74,71,72,72,74,69,73,69,70,66,68,67,60,63,67,72,64,63,72,70,68,64,69,66,64,63,66,64,64,63,80,80,81,76,76,75,73,73,74,73,69,70,69,67,65,65,64,65,62,63,63,61,60,58,57,54,51,48,46,42,40,37,35,31,28,26,23,21,18,16,15,14,14,14,14,13,13,13,13,13,13,12,56,65,65,66,67,68,66,51,56,65,65,66,66,65,59,44,21,22,73,73,74,73,73,72,73,73,74,75,76,77,77,76,76,76,74,72,71,71,71,71,69,59,41,72,76,75,71,74,72,68,63,79,72,70,77,75,72,79,72,72,72,71,70,69,66,68,66,66,65,95,94,76,81,74,79,76,81,76,75,74,74,72,72,74,71,70,94,76,83,85,77,76,76,75,74,74,74,72,71,69,67,69,66,72,75,68,70,71,69,68,73,66,65,67,62,63,59,59,57,57,63,91,85,82,74,72,73,73,72,71,71,69,68,68,67,67,66,66,65,64,64,63,61,60,56,46,59,71,71,70,68,71,67,71,60,94,75,81,75,78,76,77,75,75,76,75,77,77,78,77,80,76,92,92,90,80,80,77,75,76,72,72,65,66,64,66,63,62,60,61,85,77,74,74,74,74,78,72,71,74,69,70,67,65,64,63,64,63,61,64,61,60,61,60,60,59,58,58,58,56,57,56,55,55,53,53,53,52,51,50,48,47,45,44,42,40,38,36,33,32,29,45,68,66,70,65,68,65,55,58,67,71,70,73,71,67,64,70,84,82,77,78,76,75,78,77,74,77,76,74,72,71,75,73,69,82,94,76,75,73,71,75,73,77,74,74,71,72,70,69,69,69,68,66,71,69,75,79,77,72,75,75,74,74,75,68,70,72,71,69,69,70,68,68,69,69,64,51,60,72,73,74,70,72,71,69,64,69,70,75,77,75,75,83,73,75,79,74,72,73,69,69,70,72,77,89,86,79,75,76,73,72,74,74,72,74,73,73,68,70,69,66,100,85,72,73,79,75,74,82,78,73,70,76,73,72,72,74,71,90,76,83,77,78,76,78,75,73,71,70,69,72,70,67,65,68,69,98,96,91,83,75,75,75,75,77,76,78,76,78,77,77,77,76,75,73,72,71,70,70,70,69,68,67,66,67,66,65,65,65,65,64,64,63,62,61,61,62,62,62,68,86,84,81,77,76,76,75,76,74,74,72,70,69,66,66,64,64,64,64,64,64,63,63,62,64,99,75,84,70,78,73,76,75,73,75,72,74,72,72,71,70,70,74,73,90,73,83,74,77,73,76,72,72,74,72,72,70,70,69,70,67,69,66,67,64,66,63,64,62,62,59,60,59,60,58,58,58,58,57,56,54,53,51,50,47,46,43,41,38,36,33,31,28,26,23,21,19,19,16,15,13,13,13,13,12,12,11,11,11,10,10,9,9,8,8,7,6,6,6,5,5,5,5,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"backing":0.9386419528374303},{"id":"lead-piano","label":"钢琴","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,55,55,54,53,54,53,54,54,54,87,88,86,84,84,80,78,73,73,82,83,82,80,80,76,74,71,68,67,65,62,61,60,57,55,64,80,81,77,69,77,75,68,72,72,67,66,65,63,59,61,57,53,54,52,78,73,71,73,74,68,69,68,67,69,67,66,65,64,62,60,61,58,57,55,55,53,52,53,72,74,79,73,73,75,66,75,76,87,82,81,78,75,76,65,74,58,71,62,66,56,58,56,54,61,78,80,75,80,70,77,69,78,64,73,56,71,52,70,57,65,56,85,71,77,71,74,72,65,73,65,71,65,70,66,66,65,63,61,57,59,52,56,49,55,50,54,67,79,75,76,76,69,75,66,71,100,79,85,89,81,90,82,69,73,74,68,60,61,59,56,52,51,50,78,73,78,75,70,75,72,71,66,70,67,63,64,62,61,56,56,71,75,78,78,69,71,73,73,70,70,67,67,66,65,64,64,61,60,60,58,57,54,55,55,51,51,51,49,48,48,46,47,46,45,45,43,42,41,39,37,36,33,31,29,26,24,22,19,16,14,13,56,57,55,54,55,54,54,55,55,78,85,86,79,80,81,80,74,76,96,94,88,93,97,89,84,78,76,79,83,73,63,69,69,52,40,75,76,75,73,71,67,68,64,60,62,62,58,55,55,53,50,49,49,80,71,79,77,77,68,75,73,67,68,66,64,60,60,60,55,57,53,52,49,50,48,44,46,44,52,70,70,69,67,65,65,64,63,88,81,87,70,85,73,82,77,72,73,60,68,59,64,59,64,60,80,77,81,73,75,65,73,66,72,64,70,66,66,63,64,61,56,72,76,83,76,78,78,78,72,77,70,73,70,66,67,62,66,61,59,59,55,56,57,56,53,51,51,49,46,45,43,41,40,37,35,33,31,31,29,27,26,24,23,20,19,17,16,15,14,13,12,12,11,51,62,63,62,62,62,61,60,83,86,86,83,80,78,76,74,71,62,72,76,76,74,72,71,70,67,66,64,61,60,58,55,53,52,51,51,50,48,47,46,44,43,52,78,82,80,82,74,76,75,70,85,86,84,86,89,82,83,76,79,70,81,73,69,62,67,66,57,60,75,73,80,83,77,69,74,73,67,65,64,60,58,57,55,53,51,77,82,80,83,81,78,79,78,76,75,75,73,74,71,69,68,66,88,80,85,89,89,76,82,80,82,73,77,71,72,74,74,64,64,64,84,83,79,80,80,77,79,73,72,65,65,64,59,58,55,53,51,51,48,48,46,43,41,42,40,60,68,67,69,69,65,63,62,61,77,83,84,86,82,80,80,76,76,72,70,69,71,66,65,66,64,59,84,86,90,88,81,82,82,76,79,72,70,71,70,66,65,63,60,78,69,84,80,76,76,79,74,71,71,69,70,64,66,64,60,61,57,55,55,55,54,49,52,49,48,46,47,45,42,44,43,41,40,40,38,36,36,35,36,34,34,33,32,31,30,30,28,27,26,26,52,60,61,60,59,58,58,58,72,70,85,74,87,78,82,79,75,97,93,90,89,85,81,79,77,67,77,64,73,63,72,63,69,60,66,82,85,86,77,80,77,77,79,78,71,73,68,72,68,67,64,62,62,86,80,68,79,80,71,68,75,76,61,70,71,60,64,66,64,51,63,61,54,56,59,53,49,76,84,78,83,82,79,74,80,76,66,82,88,74,91,91,68,92,85,79,80,76,69,66,63,62,65,69,89,85,83,78,79,78,78,77,76,75,72,68,71,69,69,67,66,76,89,78,84,82,76,79,69,77,65,75,63,71,64,69,65,64,94,77,81,87,85,81,85,74,82,77,77,78,69,75,64,70,58,66,83,84,87,78,79,76,81,78,79,74,71,67,68,65,66,63,63,62,61,58,57,55,51,49,49,46,44,41,41,40,40,40,39,37,36,34,33,32,33,32,31,30,29,31,68,69,69,69,69,68,68,67,66,64,62,60,59,57,57,56,54,51,51,51,50,49,48,47,47,74,74,72,72,69,69,68,66,66,67,67,65,65,61,60,59,58,58,78,78,81,79,76,73,70,73,74,71,71,71,71,69,68,69,65,62,61,60,60,61,59,57,54,53,49,49,49,50,49,46,45,44,43,42,41,39,39,38,38,37,36,34,33,33,32,32,31,30,29,28,27,27,25,24,23,22,21,20,19,19,18,17,16,15,15,14,13,12,12,11,10,10,9,9,8,7,7,7,6,6,6,5,5,5,4,4,4,4,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"backing":0.9225713302907915}],"tracks":[{"id":"piano","label":"钢琴","wave":[0,0,0,0,0,0,0,0,41,52,51,71,61,70,67,61,65,63,64,62,62,63,59,64,62,57,65,66,53,63,59,53,56,53,54,53,51,53,52,54,54,49,55,55,44,54,53,42,51,49,49,46,43,46,45,46,47,41,47,47,44,47,43,46,44,38,42,42,41,43,39,43,42,37,42,36,42,47,54,54,63,63,79,65,63,54,60,69,59,55,58,57,55,54,50,52,50,52,53,53,53,56,58,59,50,61,59,59,47,58,56,51,53,52,50,47,49,47,47,45,42,44,44,42,44,43,43,43,38,42,42,41,38,40,39,40,40,40,36,39,38,38,31,38,38,33,37,46,59,68,58,78,64,79,73,66,66,63,76,75,66,52,74,53,74,65,53,68,73,71,62,55,64,65,60,63,69,69,63,62,64,63,69,59,52,60,52,66,57,51,54,61,51,52,45,45,51,47,55,51,52,54,54,50,51,50,50,52,48,46,47,45,49,48,45,45,48,65,70,78,77,77,78,70,69,73,74,56,68,67,63,48,62,63,62,47,58,60,60,52,59,67,62,56,70,72,70,59,65,63,58,59,56,55,49,55,57,58,45,59,60,59,40,57,52,46,40,62,63,53,63,64,64,44,61,61,59,45,56,53,48,44,47,46,49,53,62,78,80,75,74,76,68,70,68,66,62,58,59,54,56,58,61,62,63,64,63,64,61,60,63,66,67,65,68,68,70,69,65,62,62,61,61,62,61,61,61,59,59,60,61,61,57,56,54,53,56,57,55,53,55,56,56,56,55,54,55,52,52,50,50,49,48,51,58,62,74,84,76,70,62,73,66,78,56,63,54,67,62,57,62,57,63,54,63,52,62,50,60,50,55,55,61,56,62,54,56,60,69,43,55,61,56,62,50,51,49,62,46,47,51,50,38,43,46,51,59,56,54,54,61,50,57,48,59,48,60,43,47,49,54,45,49,57,58,88,84,81,85,94,73,95,85,83,83,77,69,67,71,72,62,72,74,59,75,74,57,77,75,63,80,78,78,73,78,80,63,79,79,56,83,82,61,79,76,60,70,65,58,60,57,54,54,55,65,64,64,61,61,61,54,61,59,53,58,56,53,55,53,51,60,55,56,67,78,73,70,66,65,68,64,69,62,76,65,69,53,66,64,62,59,63,62,50,63,62,61,52,73,75,72,52,71,70,65,57,62,61,59,59,57,58,58,59,60,59,57,56,56,56,47,56,56,63,60,62,60,58,55,56,52,51,52,50,51,49,45,49,51,47,53,69,61,81,75,66,90,85,65,70,71,67,67,64,69,53,70,70,53,71,72,60,72,71,59,69,79,69,79,74,72,67,69,71,62,73,71,72,73,74,71,73,73,70,72,54,67,62,52,54,54,58,55,66,65,52,63,60,51,57,56,52,54,53,55,49,54,53,45,58,61,71,77,70,71,78,78,75,71,61,71,62,65,60,60,65,61,58,58,58,57,55,51,55,55,69,73,79,80,77,72,72,66,73,71,74,55,74,70,66,63,62,60,60,58,60,60,59,47,57,60,63,51,62,59,54,50,51,48,54,54,52,52,52,51,47,51,49,70,67,70,69,72,82,60,69,64,83,70,66,68,72,58,70,55,62,71,51,66,54,61,67,60,62,58,74,70,69,70,82,64,71,56,67,71,62,71,64,57,66,68,57,61,50,58,63,51,53,47,47,66,53,63,59,59,61,53,56,57,55,57,52,54,53,52,54,50,55,76,77,89,68,77,86,81,68,70,74,75,72,63,71,71,76,57,70,65,71,53,72,72,71,56,69,85,80,76,70,75,68,91,69,70,62,83,57,78,60,68,64,66,65,60,73,53,58,49,65,49,68,65,59,62,64,57,51,60,68,68,56,54,49,64,55,49,51,67,64,54,87,69,77,76,67,80,72,78,67,67,76,56,70,66,60,67,60,55,72,67,57,55,66,70,67,84,76,69,78,74,62,70,76,69,68,67,64,71,66,70,59,64,53,59,65,56,53,55,70,60,63,71,57,62,59,60,60,61,61,60,57,53,58,55,53,56,74,65,64,98,83,80,100,86,58,88,73,71,70,64,62,59,53,60,60,58,45,56,52,52,48,49,51,69,68,70,70,62,71,74,77,55,78,79,80,76,79,76,49,73,68,64,50,58,52,48,43,46,60,58,56,56,56,54,56,55,55,54,57,58,58,47,57,56,45,50,67,63,76,74,86,73,92,78,92,86,91,82,87,85,89,88,85,85,82,81,76,76,72,70,67,67,67,69,70,72,71,71,71,70,67,67,67,65,62,58,55,55,53,52,51,53,55,54,53,53,56,56,54,52,51,51,51,51,49,48,45,44,44,43,41,41,40,40,40,40,40,38,38,38,37,36,34,33,34,35,35,36,36,36,35,34,33,31,31,32,33,34,34,33,32,31,30,28,26,25,25,26,25,25,24,24,23,23,24,24,24,24,23,23,23,23,22,21,20,20,20,19,19,18,18,17,17,17,17,17,17,17,18,19,19,19,19,19,19,18,18,17,17,16,16,15,14,14,14,13,13,13,12,13,13,13,13,14,14,14,14,14,13,13,12,12,11,10,10,10,10,9,9,9,8,8,8,7,7,7,7,7,6,6,6,5,5,4,3,3,3,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0]},{"id":"guitar","label":"木吉他","wave":[0,0,0,0,0,0,0,0,75,75,74,73,71,71,72,72,73,72,71,70,69,69,66,67,66,74,93,89,88,88,88,88,88,86,83,76,74,69,63,60,57,56,79,87,88,91,87,79,84,82,75,67,72,69,62,60,59,57,58,56,54,53,53,51,50,51,50,49,73,88,89,82,81,82,80,74,72,98,82,97,79,83,77,85,73,75,71,69,70,61,64,59,58,58,63,85,95,82,90,78,85,77,82,73,74,61,67,63,63,63,60,94,96,90,94,85,92,70,88,66,81,64,73,63,63,63,59,60,59,97,76,94,78,92,85,88,83,72,72,62,65,60,59,57,56,56,68,69,66,69,65,67,63,63,60,58,56,55,51,51,52,51,50,67,67,66,65,63,63,63,63,62,62,78,61,63,69,55,69,62,53,62,66,59,61,51,54,60,51,78,78,78,72,66,67,69,69,81,73,74,75,65,68,68,67,66,72,71,84,80,76,71,65,67,69,67,75,74,65,76,75,67,83,55,62,56,60,62,61,57,60,54,55,73,65,71,64,66,63,62,60,65,74,73,66,62,62,63,65,60,61,63,61,56,55,55,55,78,75,82,74,69,74,70,68,59,63,71,68,67,65,62,60,62,59,65,79,75,72,68,69,72,72,67,73,77,71,78,70,70,67,66,72,64,57,53,66,61,57,47,55,65,73,65,65,62,61,59,58,56,69,76,74,65,61,61,64,67,68,62,54,55,55,56,56,53,54,71,78,81,78,71,67,69,65,60,71,69,68,66,67,67,66,66,79,81,82,83,77,66,64,62,60,74,74,64,77,86,71,65,67,68,71,66,63,62,65,62,60,63,77,62,59,70,65,58,66,67,57,62,73,69,61,57,58,66,60,50,60,62,57,47,55,51,52,65,73,75,71,71,67,66,65,65,56,63,65,61,60,59,58,59,58,74,73,77,78,72,69,72,67,66,82,67,61,70,81,63,63,63,73,65,66,60,57,67,57,49,49,58,57,72,72,62,67,65,63,62,66,70,73,66,70,64,61,65,51,64,65,51,57,59,53,59,46,76,81,74,75,70,67,66,64,62,76,78,63,78,76,63,70,65,73,73,65,70,72,67,77,72,62,84,73,95,66,74,82,69,71,81,64,68,68,68,69,63,63,61,66,60,62,61,60,59,59,57,54,74,70,62,61,64,58,67,64,64,57,64,57,56,55,53,57,56,90,72,84,74,66,67,69,63,66,69,66,64,62,59,59,59,59,76,69,76,69,71,64,67,69,69,76,81,61,83,90,68,100,85,78,85,61,70,64,65,75,64,59,74,63,60,60,59,54,55,53,49,56,51,57,49,46,39,41,41,57,58,66,72,67,77,73,66,65,64,62,71,76,55,72,65,49,53,59,66,53,46,45,37,48,51,38,48,43,43,34,38,31,26,19,47,70,98,81,94,89,87,70,82,78,74,68,73,70,72,71,68,71,74,65,75,72,67,56,64,62,66,66,64,57,57,50,43,46,47,65,61,74,73,66,68,68,66,58,61,59,60,51,59,55,47,54,50,44,49,43,51,48,42,39,38,41,41,37,39,35,27,23,20,51,69,76,86,84,78,77,81,82,86,70,73,75,58,78,64,72,68,76,58,68,60,60,69,59,68,69,67,61,61,47,48,43,38,44,46,66,73,69,54,66,60,62,69,61,57,55,55,69,54,48,46,46,63,55,51,49,54,57,50,53,50,50,49,39,39,34,30,30,46,78,72,82,71,76,83,71,83,71,66,72,66,65,68,58,65,54,59,72,59,68,68,60,57,59,62,49,55,48,40,42,41,48,58,54,66,65,73,70,61,66,68,51,70,59,66,63,69,63,49,51,57,51,56,56,51,46,40,47,46,38,47,47,41,27,31,22,22,53,68,84,67,80,72,70,77,73,67,78,68,66,68,75,68,63,70,63,57,67,69,64,63,62,62,57,57,56,48,47,45,43,41,44,57,68,76,70,58,69,68,72,62,72,62,50,66,61,62,61,54,53,52,49,44,51,49,56,41,50,43,41,44,36,36,33,26,21,55,73,93,86,70,81,79,75,63,73,70,63,69,65,68,68,67,63,61,65,57,64,67,57,66,61,61,64,60,52,44,41,44,41,35,63,86,87,62,79,72,56,69,66,63,62,62,62,59,51,52,43,55,50,53,49,48,48,49,45,43,39,42,42,33,29,26,24,17,45,43,52,59,55,58,69,66,65,68,60,58,59,59,61,62,56,55,51,54,58,59,56,53,53,52,53,54,54,53,50,49,47,46,44,42,41,40,39,39,39,39,41,41,41,40,41,40,39,40,42,42,41,39,38,36,35,33,32,31,31,32,32,33,33,33,33,33,33,33,31,28,29,30,29,29,28,26,24,25,25,25,25,25,25,26,26,25,24,25,25,25,25,24,23,21,20,20,19,19,18,17,17,17,17,17,17,17,17,17,17,17,17,17,17,16,15,15,14,13,12,11,11,11,11,11,11,11,11,11,11,11,11,11,10,10,10,10,10,10,9,9,8,8,7,7,6,5,4,4,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"strings","label":"弦乐群","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,9,17,18,22,30,27,34,37,35,44,40,45,49,41,52,49,51,58,50,61,54,59,64,52,58,60,49,59,57,54,62,50,68,64,53,65,57,55,60,50,62,57,56,60,66,55,64,64,54,57,55,61,65,63,62,58,61,63,52,62,61,52,61,62,57,66,54,64,60,57,61,48,58,57,51,67,59,57,68,56,69,55,49,67,62,55,60,61,62,62,54,59,54,58,63,53,58,59,59,50,64,62,60,56,57,52,54,59,52,58,58,58,49,61,61,61,58,60,57,53,54,53,54,54,55,53,55,58,60,59,60,60,54,60,59,58,55,56,55,52,56,55,51,56,68,52,53,51,71,48,61,51,66,60,54,50,55,63,55,58,57,59,57,57,53,57,58,56,54,57,61,61,59,61,60,57,56,56,55,54,57,63,63,64,62,58,56,56,55,55,57,57,54,59,63,64,60,56,56,56,55,57,58,56,53,57,58,60,61,53,55,53,61,55,59,48,59,60,59,53,55,56,57,64,49,63,61,56,49,61,56,56,51,57,59,54,61,51,65,62,51,54,54,55,56,56,60,59,51,57,51,59,64,56,64,64,62,62,54,64,61,57,56,53,56,62,54,65,66,67,58,64,62,63,59,48,52,52,54,48,55,57,60,53,66,48,66,53,59,60,52,67,67,59,76,53,58,66,56,59,63,62,61,64,63,54,62,59,54,58,62,61,59,57,58,58,59,58,60,60,62,50,62,60,54,60,59,58,61,60,59,59,57,56,54,60,64,52,65,65,56,64,65,58,62,61,57,53,58,51,52,62,59,52,65,58,61,58,64,59,66,57,57,59,62,59,58,64,60,57,62,54,60,65,61,47,62,63,61,55,60,58,54,54,56,57,62,61,53,61,59,58,55,58,58,52,57,51,54,56,57,50,56,56,52,56,57,60,57,61,56,56,56,54,49,56,54,50,59,53,67,67,65,57,70,65,76,69,65,80,75,83,97,66,91,83,75,87,85,92,78,90,92,75,87,83,70,91,94,70,94,91,75,81,72,82,68,91,90,76,85,82,72,84,86,82,85,77,87,80,74,86,72,92,90,70,93,95,69,93,83,82,86,74,86,74,75,71,81,89,71,70,94,72,87,73,87,77,84,74,85,83,79,77,73,76,80,83,95,86,75,95,85,72,86,84,82,70,79,77,75,73,81,73,84,81,79,79,77,80,80,80,82,80,62,78,73,71,72,70,73,77,81,69,84,82,84,75,83,79,73,63,70,74,69,70,83,69,81,73,69,69,87,67,78,82,69,83,93,77,89,77,86,71,78,87,79,81,93,83,82,75,91,78,77,81,84,82,79,76,76,87,76,78,91,80,77,76,82,84,71,81,77,74,85,77,75,86,68,76,81,77,85,74,84,79,78,90,78,76,84,66,80,74,76,75,78,87,71,75,100,85,87,84,75,81,84,80,81,89,88,75,74,89,80,66,80,69,71,75,71,78,78,80,81,84,84,81,75,68,72,70,68,71,72,75,75,79,74,81,82,82,77,79,77,76,68,75,74,72,69,72,77,82,83,70,84,80,79,74,78,79,76,76,81,70,78,78,71,81,80,72,89,90,67,98,81,64,99,68,72,84,76,84,85,86,85,82,77,76,93,82,84,83,78,84,84,94,78,84,83,74,87,86,90,88,85,79,81,91,80,79,87,78,80,88,89,75,87,83,70,88,81,76,89,83,72,85,81,68,91,78,89,76,71,81,68,78,74,72,84,70,80,81,69,82,77,70,77,80,68,72,81,73,76,70,72,70,75,81,68,83,86,80,77,80,75,74,69,75,76,68,74,70,77,81,81,82,86,85,83,75,82,80,80,72,78,73,77,71,83,84,82,80,80,81,81,82,74,82,75,65,68,69,82,67,66,69,83,61,70,66,76,61,61,65,71,67,66,62,56,60,72,66,60,61,59,61,60,55,57,60,58,59,61,61,63,59,59,56,59,59,55,58,62,60,61,57,57,56,56,55,55,56,52,52,54,58,58,55,53,53,50,50,50,50,50,50,52,52,54,54,54,51,49,48,47,48,47,45,49,52,52,51,50,50,47,45,44,45,45,44,47,50,50,49,47,44,45,45,44,42,41,40,42,46,46,46,45,44,43,44,43,42,40,39,40,41,44,42,42,42,41,40,40,40,39,39,39,41,41,40,37,38,38,37,36,35,35,34,34,35,35,32,29,29,30,31,30,29,27,25,23,23,23,22,20,19,18,18,17,16,15,13,10,9,9,8,8,8,7,7,7,7,6,6,5,5,5,5,5,4,4,4,4,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"bass","label":"电贝司","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,91,95,94,92,91,91,90,89,88,87,86,86,85,84,83,82,81,81,81,80,79,78,77,77,76,75,74,73,73,72,72,71,70,69,69,68,68,67,66,65,65,65,64,60,46,41,20,6,0,0,0,0,74,73,73,72,72,71,70,69,69,68,67,67,66,66,60,51,39,96,94,93,92,91,90,89,88,87,87,86,85,83,83,82,81,81,80,79,78,78,77,76,75,75,74,73,72,72,71,70,70,69,68,67,67,66,65,64,64,63,63,58,54,41,18,11,0,0,0,0,41,76,76,75,74,73,72,71,71,70,69,69,68,67,67,59,47,32,95,95,94,93,92,91,90,89,88,87,87,86,85,84,83,82,82,81,80,79,79,78,77,76,76,75,74,73,73,72,71,71,71,70,69,69,68,67,67,66,65,65,64,58,46,32,15,0,0,0,0,0,76,76,75,74,74,73,72,71,71,70,69,68,68,67,65,52,42,94,94,93,92,91,91,89,88,88,87,86,85,84,84,82,82,81,80,79,78,78,77,76,75,75,74,73,72,72,71,70,69,69,68,68,67,66,65,65,64,63,63,62,59,42,29,15,0,0,0,0,57,74,73,72,72,71,70,69,68,68,67,66,66,65,64,58,50,34,96,95,94,93,93,91,90,90,88,88,87,85,85,84,83,82,81,80,79,79,78,77,76,76,74,74,73,72,71,71,70,69,69,68,67,66,66,65,64,64,63,62,62,54,45,33,16,0,0,0,0,69,75,74,74,73,72,71,71,70,69,69,68,67,67,66,60,48,31,77,96,95,93,93,92,91,90,89,88,87,87,86,85,84,84,83,81,80,80,79,78,77,77,76,75,75,74,73,72,72,71,70,69,69,68,67,66,66,65,65,64,63,59,42,36,19,1,0,0,0,35,75,75,74,73,72,71,70,70,69,68,68,67,66,66,58,47,32,96,95,94,93,92,91,90,89,88,87,87,85,85,84,83,82,81,80,79,79,77,77,76,76,74,74,73,72,71,71,70,69,69,67,67,66,66,65,64,64,63,62,62,54,45,29,13,0,0,0,0,76,76,75,74,73,73,72,71,71,70,69,69,68,67,65,58,47,29,48,98,97,96,95,94,93,93,92,90,89,89,88,87,85,85,84,83,83,82,81,80,80,79,78,77,76,76,75,74,73,73,72,71,70,70,69,68,68,67,66,66,65,60,46,37,19,2,0,0,0,77,76,75,74,74,73,72,72,71,70,69,68,68,67,66,59,48,41,94,93,92,92,91,90,89,88,87,87,86,85,84,83,82,82,81,80,79,79,78,77,77,76,75,74,74,73,72,72,71,70,70,69,68,68,67,67,66,65,65,64,60,57,42,26,6,0,0,0,0,49,73,72,72,71,70,69,69,68,67,67,66,66,65,64,59,51,35,97,96,95,94,94,92,91,91,90,88,88,87,86,86,84,84,83,82,81,80,80,79,78,77,76,76,75,74,73,73,72,71,70,70,69,68,68,67,66,65,65,64,64,55,43,30,14,0,0,0,0,56,73,72,72,71,70,70,69,68,67,66,66,65,65,64,57,44,100,100,96,95,94,93,92,92,91,90,89,88,86,86,85,84,83,82,81,81,80,78,78,77,76,75,75,74,73,73,72,70,70,69,68,68,67,66,66,65,65,63,63,60,51,38,23,7,0,0,0,0,50,76,76,75,74,73,73,72,71,71,70,69,69,68,67,61,54,47,95,95,94,92,91,91,90,89,88,87,86,85,85,84,83,82,81,80,79,78,78,77,76,76,75,74,73,73,72,71,70,70,69,68,67,67,66,65,65,64,64,63,63,58,41,19,12,0,0,0,0,73,72,72,71,70,70,69,68,68,66,66,65,65,64,63,57,45,26,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"id":"drums","label":"鼓组","wave":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,70,54,46,39,33,27,24,20,16,15,12,11,9,8,7,6,5,4,27,20,14,11,9,7,5,4,48,42,35,29,26,21,17,16,33,62,47,39,37,27,21,17,14,11,11,8,6,5,4,4,3,2,48,41,35,29,24,21,18,14,22,24,18,14,11,9,7,6,5,32,24,19,16,10,8,6,4,4,3,2,2,1,1,1,1,0,50,44,39,32,26,22,20,16,15,23,19,15,12,10,8,7,5,33,66,58,47,39,29,26,18,16,12,11,8,8,5,4,4,3,3,28,21,17,13,9,7,5,4,45,47,38,32,27,22,19,17,66,60,49,41,32,27,24,20,17,15,12,11,9,8,7,6,5,5,4,28,21,15,12,9,7,6,4,51,44,39,31,26,23,20,16,38,47,65,47,38,28,25,18,15,14,11,9,8,5,5,4,3,3,52,46,37,30,25,23,18,16,14,26,20,14,12,9,8,6,29,35,22,17,13,10,7,6,5,3,3,2,1,1,1,1,1,0,53,50,41,34,28,23,21,17,15,25,20,17,13,10,8,7,28,32,61,52,40,36,28,25,18,14,11,10,8,7,5,4,4,3,24,29,19,14,12,9,6,5,4,38,47,38,32,27,23,19,16,55,64,53,44,35,29,25,22,18,15,14,11,10,9,8,6,6,5,27,23,17,14,10,7,6,4,38,47,40,35,29,25,20,18,15,31,65,47,41,38,28,21,18,14,11,9,8,6,5,4,3,3,23,49,43,37,31,27,22,18,16,20,23,16,14,11,9,8,6,29,35,23,17,14,11,8,7,5,4,3,2,2,1,1,1,1,0,56,45,38,34,27,23,20,17,14,25,20,17,12,10,8,7,5,4,59,43,37,28,25,19,16,13,30,30,23,21,17,14,13,11,9,31,30,26,22,19,16,14,12,11,36,34,31,26,24,19,19,77,100,71,69,60,54,41,37,30,27,23,21,17,16,13,11,10,9,34,33,22,17,13,9,7,6,46,62,50,43,35,30,25,22,19,40,80,70,55,45,39,34,24,20,16,13,11,9,7,6,5,4,29,65,53,43,36,30,25,22,18,30,25,22,17,13,10,8,8,38,44,27,21,16,13,9,8,6,4,3,2,2,1,1,1,1,1,65,56,48,40,33,27,25,20,22,30,22,18,15,13,9,8,17,40,76,55,47,43,35,26,20,16,12,13,10,7,6,5,4,3,3,35,26,18,14,11,9,6,5,47,62,49,42,35,30,25,21,75,74,58,52,47,38,32,29,23,21,17,16,13,11,10,8,7,6,36,29,23,18,12,10,7,6,4,54,52,41,36,29,26,22,18,40,78,74,52,44,36,32,25,19,16,12,11,8,7,6,4,4,3,65,56,46,37,32,26,23,19,30,25,22,16,13,10,8,7,40,29,21,16,12,10,8,6,4,4,2,2,2,1,1,1,1,1,61,53,48,38,32,28,24,20,18,28,24,18,15,12,10,8,6,42,82,57,50,40,37,25,21,17,13,12,10,7,6,5,4,3,3,34,26,18,14,11,9,7,5,65,54,48,40,33,29,25,20,84,72,59,50,43,36,32,27,24,21,17,15,13,11,9,8,7,6,36,27,23,17,12,10,8,6,23,66,52,42,37,31,26,23,19,42,79,58,49,37,34,25,22,18,14,12,9,8,6,5,4,3,62,59,51,39,33,31,25,21,19,28,24,19,15,12,10,9,7,43,35,27,21,15,11,9,7,5,4,3,2,2,1,1,1,1,1,62,56,50,40,33,27,25,21,19,29,22,19,16,13,10,8,7,6,75,54,46,38,35,23,21,16,35,34,26,23,20,16,15,12,42,41,35,31,25,23,18,17,14,50,50,40,36,31,27,23,20,18,15,14,11,11,9,8,7,6,5,5,4,3,3,3,2,2,2,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"preview":true}};
+'use strict';
+const $ = s => document.querySelector(s);
+const audio = $('audio'), seek = $('#seek'), canvas = $('canvas'), ctx = canvas.getContext('2d');
+const narrow = matchMedia('(max-width:860px)');
+const clock = t => [Math.floor(t/60), Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
+const clamp = (v,max) => Math.max(0,Math.min(max,v));
+const icon = name => '<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+let song, track, index=0, pending=null, version=0, section=-1, loop=-1, animation=0;
+let shownTime=-1, waveShape, previousGain=.8;
+
+function element(tag, value, cls) {
+  const node=document.createElement(tag);
+  if(value!==undefined) node.textContent=value;
+  if(cls) node.className=cls;
+  return node;
+}
+
+// Small, locally drawn sleeve prints. The artwork stays inside the library.
+function sleeve(id, i) {
+  const covers = {
+    'lantern':['#a2c9db','<path fill="#f9d3ac" d="M0 13Q25 23 60 10V60H0Z"/><circle cx="36" cy="29" r="13" fill="#fff7cc"/><path fill="#da8873" d="M0 35Q14 22 30 35Q42 37 60 24V60H0Z"/><path fill="#845e72" d="M0 30Q16 34 26 42T60 38V60H0Z"/><path fill="#374359" d="M0 52Q21 50 29 47T60 36V60H0Z"/><path d="M11 13q4 0 6 3 1-4 6-5m-1 10q3 0 4 2 1-3 4-4" fill="none" stroke="#565467" stroke-width="1.3"/>'],
+    'kite':['#f5c3ab','<circle cx="42" cy="15" r="9" fill="#fff6db"/><path d="M0 29Q19 20 33 30T60 29V60H0Z" fill="#e78165"/><path d="M0 40Q16 47 30 39T60 42V60H0Z" fill="#904953"/><path fill="#fff6df" d="M27 32 13 18l33 2-13 17-3-10 10-5-13 3z"/>'],
+  };
+  const [base,print]=covers[id] || ['hsl('+i*53+' 30% 35%)','<circle cx="30" cy="30" r="22" fill="#111"/><circle cx="30" cy="30" r="8" fill="#ff9960"/>'];
+  return '<svg class="art" aria-hidden="true" viewBox="0 0 60 60"><rect width="60" height="60" fill="'+base+'"/>'+print+'</svg>';
+}
+
+function drawer(open) {
+  open=open && narrow.matches;
+  document.body.classList.toggle('drawer',open);
+  $('.scrim').hidden=!open;
+  $('#openLibrary').setAttribute('aria-expanded',open);
+  for(const node of [$('header'), $('.workspace')]) node.inert=open;
+  if(open) $('#closeLibrary').focus();
+  else if(narrow.matches) $('#openLibrary').focus();
+}
+function library(){
+  const query=$('#search').value.trim().toLocaleLowerCase();
+  $('#list').replaceChildren();
+  let visible=0;
+  songs.forEach((s,i)=>{
+    const artist=s.artist||'器乐改编';
+    const aliases=' '+s.id;
+    if(!(s.title+' '+artist+aliases).toLocaleLowerCase().includes(query)) return;
+    const btn=element('button',undefined,'song');
+    btn.setAttribute('aria-current',i===index);
+    btn.title=s.title+' · '+artist;
+    btn.innerHTML=sleeve(s.id,i);
+    const info=element('div'), name=element('strong',s.title);
+    name.lang=/^[a-z]/i.test(s.title)?'en':'zh-CN';
+    info.append(name,element('small',artist));
+    const bars=element('span',undefined,'bars');
+    bars.innerHTML='<i></i>'.repeat(4);
+    if(s.mixer){
+      const byline=info.lastChild;
+      byline.className='byline';
+      byline.replaceChildren(element('span',artist),element('span','多音轨','hasMixer'));
+    }
+    btn.append(info,element('time',clock(Math.round(s.seconds)),'duration'),bars);
+    btn.onclick=()=>{
+      if(i!==index) change(i);
+      if(narrow.matches) drawer(false);
+    };
+    btn.dataset.index=i;
+    $('#list').append(btn);
+    visible++;
+  });
+  $('#noResults').hidden=visible!==0;
+  $('#count').textContent=visible;
+}
+
+function showDownloads(open){
+  $('#files').hidden=!open;
+  $('#download').setAttribute('aria-expanded',open);
+}
+function downloads(){
+  showDownloads(false);
+  const kinds={'WAV':'无损音频','MP3':'便携音频','主奏 MIDI':'旋律音符','伴奏 WAV':'无损音频','横屏视频':'MP4','竖屏视频':'MP4'};
+  $('#files').replaceChildren(element('p',song.title+' · '+track.label));
+  Object.entries(track.files).forEach(([label,src])=>{
+    const link=element('a',label);
+    link.href=src;
+    link.download=song.title+' - '+track.label+' - '+src.split('/').pop();
+    link.append(element('span',kinds[label]||'下载'));
+    link.onclick=()=>showDownloads(false);
+    $('#files').append(link);
+  });
+}
+
+function resize(){
+  if(!track||!canvas.clientWidth)return;
+  const w=canvas.clientWidth,h=canvas.clientHeight,scale=devicePixelRatio||1;
+  canvas.width=Math.round(w*scale);
+  canvas.height=Math.round(h*scale);
+  ctx.setTransform(scale,0,0,scale,0,0);
+  const data=track.wave, count=Math.min(data.length,Math.floor(w/3.6));
+  waveShape=new Path2D();
+  const step=w/count;
+  for(let i=0;i<count;i++){
+    const bin=data.slice(Math.floor(i*data.length/count),Math.floor((i+1)*data.length/count));
+    const level=Math.max(...bin)/100;
+    const height=Math.max(3,h*.96*Math.pow(level,1.56));
+    waveShape.moveTo((i+.5)*step,(h-height)/2);
+    waveShape.lineTo((i+.5)*step,(h+height)/2);
+  }
+  ctx.lineCap='round';
+  ctx.lineWidth=Math.max(1.7,step*.58);
+  draw(position());
+}
+function draw(t){
+  const w=canvas.clientWidth,h=canvas.clientHeight,progress=clamp(t/song.seconds,1);
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#aeb7c2';
+  ctx.stroke(waveShape);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0,0,progress*w,h); ctx.clip();
+  ctx.strokeStyle='#e85527'; ctx.stroke(waveShape);
+  ctx.restore();
+  $('.seek').style.setProperty('--progress',progress*100+'%');
+}
+function position(){return pending??audio.currentTime}
+function at(t){
+  let k=0;
+  while(k+1<song.cues.length && song.cues[k+1][1]<=t+.001)k++;
+  return k;
+}
+function loopTo(k){
+  loop=k;
+  $('#loop').setAttribute('aria-checked',loop>=0);
+}
+function sync(){
+  if(!track)return;
+  const t=clamp(position(),song.seconds);
+  if(shownTime===t)return;
+  shownTime=t;
+  seek.value=t;
+  $('#now').textContent=clock(t);
+  const k=at(t);
+  if(k!==section){
+    section=k;
+    $('#section').textContent=song.cues[k]?.[0]||'';
+    [...$('#cues').children].forEach((el,i)=>el.setAttribute('aria-current',i===k));
+  }
+  draw(t);
+}
+function showPlay(){
+  const playing=!audio.paused;
+  document.body.classList.toggle('playing',playing);
+  $('#play').innerHTML=icon(playing?'pause':'play');
+  $('#play').title=playing?'暂停':'播放';
+  $('#play').setAttribute('aria-label',$('#play').title);
+}
+function updatePlayback(){
+  if(!audio.paused && pending===null && loop>=0){
+    const boundary=song.cues[loop+1]?.[1]??song.seconds;
+    if(audio.currentTime>=boundary)audio.currentTime=song.cues[loop][1];
+  }
+  sync();
+}
+function frame(){
+  cancelAnimationFrame(animation);
+  updatePlayback();
+  if(!audio.paused)animation=requestAnimationFrame(frame);
+}
+function failure(){
+  $('#error').textContent='无法播放「'+song.title+' · '+track.label+'」，请检查本地音频文件。';
+  $('#error').hidden=false;
+  showPlay();
+}
+function start(){
+  const request=version;
+  $('#error').hidden=true;
+  audio.play().catch(error=>{
+    if(request===version && error.name!=='AbortError')failure();
+  });
+}
+function toggle(){if(audio.paused)start();else audio.pause()}
+function jump(t){
+  t=clamp(t,song.seconds);
+  if(loop>=0)loopTo(at(t));
+  if(audio.readyState>=1){audio.currentTime=t; pending=null}
+  else pending=t;
+  sync();
+}
+function select(next,when=position()){
+  if(!next || next===track)return;
+  const resume=!audio.paused;
+  version++;
+  audio.pause();
+  track=next;
+  pending=when;
+  shownTime=-1;
+  $('#error').hidden=true;
+  audio.src=track.src;
+  audio.load();
+  [...$('#versions').children].forEach((el,i)=>el.setAttribute('aria-pressed',song.tracks[i]===track));
+  downloads(); resize(); sync(); showPlay();
+  if(resume)start();
+}
+function change(i){
+  const preferred=track?.id;
+  index=(i+songs.length)%songs.length;
+  song=songs[index];
+  const mixLink=$('#openMixer');
+  mixLink.hidden=!song.mixer;
+  mixLink.href='#mix/'+song.id;
+  if(!$('#libraryView').hidden)$('#modeMix').href=targetMixer();
+  section=-1;
+  loopTo(-1);
+  [...$('#list').children].forEach(btn=>btn.setAttribute('aria-current',Number(btn.dataset.index)===index));
+  const active=$('#list [aria-current=true]');
+  if(active && !narrow.matches)active.scrollIntoView({block:'nearest'});
+  $('#title').textContent=song.title;
+  $('#title').lang=/^[a-z]/i.test(song.title)?'en':'zh-CN';
+  $('#artist').textContent=song.artist||'器乐改编';
+  $('#key').textContent=song.key.replace('b','♭')+' 调';
+  $('#bpm').textContent=song.bpm+' BPM';
+  $('#engraving').textContent='STEREO • '+String(index+1).padStart(2,'0');
+  $('#jump').title='跳至主旋律 · '+clock(song.start);
+  document.title=song.title+' · MusicStudio';
+  seek.max=song.seconds;
+  $('#end').textContent=clock(Math.round(song.seconds));
+  $('#versions').replaceChildren();
+  song.tracks.forEach(tr=>{
+    const btn=element('button');
+    btn.innerHTML=icon(tr.id);
+    btn.append(document.createTextNode(tr.label));
+    btn.onclick=()=>select(tr);
+    $('#versions').append(btn);
+  });
+  $('#cues').replaceChildren();
+  song.cues.forEach(([label,t])=>{
+    const btn=element('button',undefined,'part');
+    btn.append(element('span',label),element('time',clock(t)));
+    btn.title=label+' · '+clock(t);
+    btn.onclick=()=>{jump(t);start()};
+    $('#cues').append(btn);
+  });
+  $('#loop').disabled=!song.cues.length;
+  select(song.tracks.find(tr=>tr.id===preferred)||song.tracks[0],0);
+}
+
+audio.onloadedmetadata=()=>{
+  if(pending!==null)jump(pending);
+};
+audio.onplay=()=>{showPlay();frame()};
+audio.onpause=()=>{showPlay();frame()};
+audio.ontimeupdate=updatePlayback;
+audio.onerror=failure;
+audio.onended=()=>{
+  if(loop>=0){jump(song.cues[loop][1]);start()}
+  else{jump(0);showPlay()}
+};
+seek.oninput=()=>jump(Number(seek.value));
+seek.onpointermove=e=>{
+  const box=seek.getBoundingClientRect();
+  const px=clamp(e.clientX-box.left,box.width);
+  const label=$('#hover');
+  label.hidden=false;
+  label.textContent=clock(song.seconds*px/box.width);
+  label.style.left=Math.min(Math.max(26,px),box.width-26)+'px';
+};
+seek.onpointerleave=seek.onpointerup=()=>$('#hover').hidden=true;
+function volume(v){
+  if(v>0)previousGain=v;
+  audio.volume=v;
+  $('#vol').value=v;
+  $('#vol').style.setProperty('--volume',v*100+'%');
+  $('#mute').innerHTML=icon(v?'volume':'mute');
+  $('#mute').title=v?'静音':'恢复音量';
+  $('#mute').setAttribute('aria-label',$('#mute').title);
+}
+$('#vol').oninput=e=>volume(+e.target.value);
+$('#mute').onclick=()=>volume(audio.volume?0:previousGain);
+$('#prev').onclick=()=>change(index-1);
+$('#next').onclick=()=>change(index+1);
+$('#play').onclick=toggle;
+$('#jump').onclick=()=>{jump(Math.max(0,song.start-.35));start()};
+$('#loop').onclick=()=>loopTo(loop<0?section:-1);
+$('#download').onclick=()=>showDownloads($('#files').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.export'))showDownloads(false)});
+$('.export').onfocusout=e=>{if(!$('.export').contains(e.relatedTarget))showDownloads(false)};
+$('#shortcuts').onclick=()=>$('#help').showModal();
+$('#help button').onclick=()=>$('#help').close();
+$('#help').onclick=e=>{
+  if(e.target!==$('#help'))return;
+  const box=e.target.getBoundingClientRect();
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)e.target.close();
+};
+$('#openLibrary').onclick=()=>drawer(true);
+$('.scrim').onclick=$('#closeLibrary').onclick=()=>drawer(false);
+narrow.addEventListener('change',()=>drawer(false));
+$('#search').oninput=library;
+$('#clear').onclick=()=>{$('#search').value='';library();$('#search').focus()};
+$('#search').onkeydown=e=>{if(e.key==='Enter')$('#list .song')?.click()};
+document.addEventListener('keydown',e=>{
+  if($('#libraryView').hidden)return;
+  if(e.metaKey||e.altKey||e.ctrlKey||$('#help').open||!songs.length)return;
+  if(e.key==='Escape'){
+    if(!$('#files').hidden){showDownloads(false);$('#download').focus()}
+    else if(document.body.classList.contains('drawer'))drawer(false);
+    else if(e.target===$('#search') && !e.target.value)e.target.blur();
+    return;
+  }
+  if(e.target===$('#search')||document.body.classList.contains('drawer'))return;
+  if(e.key==='/'){e.preventDefault();if(narrow.matches)drawer(true);$('#search').focus();return}
+  if(e.target.matches('input') && e.key!==' ')return;
+  if(e.key===' '){
+    if(e.target.matches('button') && e.target.id!=='play' && e.target.matches(':focus-visible')
+       && !e.target.closest('#versions,#cues,#list'))return;
+    e.preventDefault();if(!e.repeat)toggle();
+  }else if(['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();
+    const step=e.key==='ArrowRight'?1:-1;
+    if(e.shiftKey)change(index+step);
+    else jump(position()+5*step);
+  }else if(/^[1-4]$/.test(e.key))select(song.tracks[+e.key-1]);
+  else if(e.key.toLowerCase()==='l')$('#loop').click();
+  else if(e.key.toLowerCase()==='m')$('#mute').click();
+});
+
+function initLibrary(){
+volume(+$('#vol').value);
+library();
+$('#total').textContent=songs.reduce((n,s)=>n+s.tracks.filter(t=>t.id!=='backing').length,0)+' 个演奏版本';
+if(songs.length){
+  const requested=new URLSearchParams(location.search);
+  change(Math.max(0,songs.findIndex(s=>s.id===requested.get('song'))));
+  if(requested.has('song')){
+    select(song.tracks.find(tr=>tr.id===requested.get('lead')));
+    jump(Number(requested.get('t'))||0);
+    if(requested.has('vol'))volume(clamp(Number(requested.get('vol'))||0,1));
+  }
+  new ResizeObserver(resize).observe(canvas);
+}else{
+  $('#title').textContent='曲库为空';
+  $('article').inert=true;$('.parts').inert=true;$('#download').disabled=true;
+}
+
+}
+
+function peaks(buffer){
+  const bins=new Array(1200).fill(0);
+  for(let ch=0;ch<buffer.numberOfChannels;ch++){
+    const a=buffer.getChannelData(ch);
+    for(let i=0;i<a.length;i+=4){
+      const j=Math.floor(i*bins.length/a.length);
+      bins[j]=Math.max(bins[j],Math.abs(a[i]));
+    }
+  }
+  const peak=Math.max(.00001,...bins);
+  return bins.map(x=>100*(x/peak)**.61);
+}
+function setupImport(){
+  const input=$('#imports'),drop=$('#drop'),hint=$('#hint');
+  async function openFiles(files){
+    if(input.disabled||!files.length)return;
+    input.disabled=true;
+    const ctx=new AudioContext({sampleRate:48000});
+    try{
+      let frames=0;
+      const data=[];
+      for(const f of files){
+        hint.textContent='正在读取 '+f.name;
+        const x=await ctx.decodeAudioData(await f.arrayBuffer());
+        frames=Math.max(x.length,frames);data.push(x);
+      }
+      const local=files.map((f,i)=>{
+        const buffer=ctx.createBuffer(2,frames,48000),x=data[i];
+        for(let k=0;k<2;k++)buffer.getChannelData(k).set(x.getChannelData(Math.min(k,x.numberOfChannels-1)));
+        data[i]=null;
+        return {id:'local-'+i,label:f.name.replace(/\.[^.]+$/,''),buffer,wave:peaks(buffer),backing:1};
+      });
+      const id='local-'+files.map(f=>f.name+'-'+f.size).join('|');
+      addLocal({id,local:true,title:files[0].name.replace(/\.[^.]+$/,''),seconds:frames/48000,rate:48000,
+        leads:[local[0]],tracks:local.slice(1),cues:[['全曲',0]]});
+      hint.textContent='文件仅在本地处理，刷新前请导出混音。';
+    }catch(e){console.error(e);hint.textContent='载入失败，请选择浏览器支持的音频文件。'}
+    finally{input.value='';input.disabled=false;ctx.close()}
+  }
+  input.onchange=()=>openFiles([...input.files]);
+  drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click()}};
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+  drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');openFiles([...e.dataTransfer.files])};
+}
+function mountStudio(project,root,tools,args){
+'use strict';
+const $=s=>root.querySelector(s)||tools.querySelector('[data-action="'+s.slice(1)+'"]'), el=(tag,text,cls)=>{
+  const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;
+};
+const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
+const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const btn=(title,fn,cls)=>{const b=el('button',title,cls);b.onclick=fn;return b};
+const status=t=>$('#status').textContent=t;
+
+const {id,title,seconds,rate,cues,leads}=project;
+const base='output/'+id+'/stems/';
+const initial=()=>({db:0,pan:0,mute:false,solo:false});
+const colors=trackColors;
+const tracks=[project.local?leads[0]:{id:'lead',label:'主奏'},...project.tracks].map((t,i)=>({
+  ...t,...initial(),color:colors[i%colors.length],custom:null
+}));
+const storeKey='musicstudio.mix.v1.'+id;
+let lead=leads.find(x=>x.id==='lead-'+args.get('lead'))||leads[0];
+let vol=clamp(args.has('vol')?Number(args.get('vol'))||0:.8,0,1);
+let offset=clamp(Number(args.get('t'))||0,0,seconds),origin=0,playing=false,loop=-1,section=-1;
+let presetList=[],exporting=false,ready=false,busy=false;
+const ac=new AudioContext({sampleRate:rate});
+const master=ac.createGain(),split=ac.createChannelSplitter(2);
+const meters=[ac.createAnalyser(),ac.createAnalyser()], samples=new Float32Array(1024);
+master.connect(split);
+meters.forEach((a,i)=>{a.fftSize=1024;split.connect(a,i)});
+const ceiling=Float32Array.from({length:32769},(_,i)=>{
+  const x=i/16384-1,a=Math.abs(x);
+  return a<=.91?x:Math.sign(x)*(.91+.075*Math.tanh((a-.91)/.075));
+});
+function bus(ctx){
+  const limit=ctx.createWaveShaper();limit.curve=ceiling;return limit;
+}
+const main=bus(ac);main.connect(master);master.connect(ac.destination);
+function audible(t){return !t.mute && (t.solo||!tracks.some(x=>x.solo))}
+function source(t){return t.custom||(t===tracks[0]?lead:t)}
+function level(t){
+  return audible(t)&&t.db>-60 ? 10**(t.db/20)*(t===tracks[0]?1:lead.backing) : 0;
+}
+function route(ctx,t,dest){
+  const src=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner();
+  src.buffer=source(t).buffer;
+  gain.gain.value=level(t);pan.pan.value=t.pan/100;
+  src.connect(pan).connect(gain).connect(dest);
+  return {src,gain,pan};
+}
+const now=()=>playing?clamp(ac.currentTime-origin,0,seconds):offset;
+function stop(){
+  offset=now();playing=false;
+  for(const t of tracks)if(t.node){t.node.src.stop();t.node.src.disconnect();t.node=null}
+  $('#play').innerHTML=icon('playMark');$('#play').setAttribute('aria-label','播放');
+}
+function play(){
+  if(!ready||busy)return;
+  if(ac.state!=='running')ac.resume().catch(()=>status('请再次点击播放以开启音频'));
+  if(playing)stop();
+  if(offset>=seconds-.002)offset=0;
+  const at=ac.currentTime+.025;
+  for(const t of tracks){
+    t.node=route(ac,t,main);
+    t.node.src.start(at,offset);
+  }
+  origin=at-offset;playing=true;
+  $('#play').innerHTML=icon('pauseMark');$('#play').setAttribute('aria-label','暂停');
+}
+function toggle(){if(playing)stop();else play()}
+function cueAt(t){return cues.reduce((n,c,i)=>t+.00001>=c[1]?i:n,0)}
+function seek(t){
+  const resume=playing;stop();offset=clamp(t,0,seconds);
+  if(loop>=0)loop=cueAt(offset);
+  if(resume)play();
+  drawTime();
+}
+function drawTime(){
+  let t=now();
+  if(playing&&loop>=0 && t>=(cues[loop+1]?.[1]??seconds)){stop();offset=cues[loop][1];play();t=offset}
+  if(playing&&t>=seconds){stop();offset=0;t=0}
+  const index=cueAt(t);
+  if(section!==index){
+    section=index;
+    $('#section').textContent=cues[section][0];
+    [...$('#cues').children].forEach((b,i)=>b.setAttribute('aria-current',i===section));
+  }
+  $('#time').textContent=time(t);
+  const lane=$('#ticks');
+  $('#playhead').style.left=lane.offsetLeft+lane.clientWidth*t/seconds+'px';
+  $('#desk').style.setProperty('--cursor',(100*t/seconds)+'%');
+  lane.setAttribute('aria-valuenow',Math.round(t));lane.setAttribute('aria-valuetext',time(t));
+}
+let anim=0;
+function frame(){
+  if(playing)drawTime();
+  meters.forEach((a,i)=>{
+    a.getFloatTimeDomainData(samples);
+    let peak=0;for(const x of samples)peak=Math.max(peak,Math.abs(x));
+    const bar=$('.meter').children[i];
+    bar.style.clipPath='inset(0 '+clamp(-42*Math.log10(peak+.000001),0,100)+'% 0 0)';
+  });
+  anim=requestAnimationFrame(frame);
+}
+function trackPan(t){return t.pan===0?'居中':(t.pan<0?'L ':'R ')+Math.abs(t.pan)}
+function range(input,v,mid){
+  input.value=v;
+  const pct=100*(v-input.min)/(input.max-input.min);
+  input.style.setProperty('--lo',Math.min(pct,mid)+'%');
+  input.style.setProperty('--hi',Math.max(pct,mid)+'%');
+}
+function volume(v){
+  vol=v;master.gain.setTargetAtTime(v,ac.currentTime,.012);
+  $('#volumeLabel').textContent=Math.round(v*100)+'%';range($('#volume'),v*100,0);
+}
+function update(){
+  for(const t of tracks){
+    t.row.classList.toggle('off',!audible(t)||t.db===-60);
+    for(const key of ['mute','solo'])t[key+'Btn'].setAttribute('aria-pressed',t[key]);
+    range(t.fader,t.db,0);range(t.balance,t.pan,50);
+    t.fader.previousSibling.textContent=t.db<=-60?'−∞ dB':(t.db>0?'+':'')+t.db.toFixed(1)+' dB';
+    t.balance.previousSibling.textContent=trackPan(t);
+    if(t.node){
+      t.node.gain.gain.setTargetAtTime(level(t),ac.currentTime,.008);
+      t.node.pan.pan.setTargetAtTime(t.pan/100,ac.currentTime,.01);
+    }
+  }
+}
+function wave(t){
+  const c=t.canvas,w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio||1;
+  if(!w||!h)return;
+  c.width=w*r;c.height=h*r;
+  const g=c.getContext('2d');g.scale(r,r);
+  g.fillStyle=t.color+'11';g.fillRect(0,4,w,h-8);
+  g.fillStyle='#1f33491a';
+  for(let n=0;n<seconds;n+=15)g.fillRect(n/seconds*w,0,1,h);
+  g.fillStyle='#1f33491f';g.fillRect(0,h/2,w,1);
+  const bins=source(t).wave;
+  g.fillStyle=t.color;
+  for(let x=0;x<w;x+=2){
+    const i=Math.floor(x/w*bins.length),j=Math.ceil((x+2)/w*bins.length);
+    const a=Math.max(...bins.slice(i,j))*.0042*h;
+    if(a)g.fillRect(x,h/2-a,1.55,2*a);
+  }
+}
+function redraw(){
+  const ruler=$('#ticks');ruler.replaceChildren();
+  let step=ruler.clientWidth>800?15:ruler.clientWidth>390?30:60;
+  for(let i=0;i<seconds;i+=step){
+    if(i && ruler.clientWidth*(1-i/seconds)<42)break;
+    const n=el('span',time(i));n.style.left=100*i/seconds+'%';ruler.append(n);
+  }
+  tracks.forEach(wave);drawTime();
+}
+function scrubbing(lane){
+  const move=e=>{const b=lane.getBoundingClientRect();seek(seconds*(e.clientX-b.left)/b.width)};
+  lane.onpointerdown=e=>{if(e.button!==0)return;lane.setPointerCapture(e.pointerId);move(e)};
+  lane.onpointermove=e=>{if(lane.hasPointerCapture(e.pointerId))move(e)};
+}
+function slider(t,key,min,max,step,label,cls){
+  const wrap=el('label',undefined,cls),input=el('input');input.type='range';
+  Object.assign(input,{min,max,step});
+  input.setAttribute('aria-label',t.label+label);
+  input.oninput=()=>{t[key]=Number(input.value);update()};
+  input.ondblclick=()=>{t[key]=0;update()};
+  wrap.append(el('output'),input);return wrap;
+}
+const select=el('select');
+select.setAttribute('aria-label','主奏乐器');
+for(const l of leads)select.add(new Option(l.label,l.id));
+select.value=lead.id;
+function channel(t,i){
+  const row=t.row=el('div',undefined,'grid channel');row.style.setProperty('--color',t.color);
+  const strip=el('div',undefined,'strip'),badge=el('div',undefined,'badge'),names=el('div',undefined,'names');
+  badge.innerHTML=icon(root.getElementById(t.id)?t.id:'lead');
+  names.append(el('strong',t.label));
+  if(!i&&!project.local)names.append(select);
+  else {
+    t.replace=btn('更换音源',()=>replaceTrack(t),'replace');names.append(t.replace);
+  }
+  strip.append(badge,names);
+  for(const [k,name] of [['mute','静音'],['solo','独奏']]){
+    const b=t[k+'Btn']=btn(k[0].toUpperCase(),()=>{t[k]=!t[k];update()},'ms '+k);
+    b.title=t.label+' · '+name;b.setAttribute('aria-label',b.title);strip.append(b);
+  }
+  const lane=el('div',undefined,'lane');t.canvas=el('canvas');lane.append(t.canvas);scrubbing(lane);
+  const controls=el('div',undefined,'knobs');
+  const pan=slider(t,'pan',-100,100,1,'声像','pan'),gain=slider(t,'db',-60,6,.5,'音量','fader');
+  t.fader=gain.lastChild;t.balance=pan.lastChild;
+  controls.append(pan,gain);row.append(strip,lane,controls);$('#rows').append(row);
+}
+
+// Local classic scripts load in file:// pages without a server or fetch permission.
+function receive(name,parts){
+  const tag=document.currentScript;
+  const entry=tag?.stem;
+  if(!entry)return;
+  try{
+    const length=parts.reduce((n,p)=>n+3*p.length/4,0);
+    const data=new Uint8Array(length);
+    let pos=0;
+    for(const part of parts){
+      const bytes=atob(part);
+      for(let k=0;k<bytes.length;k++)data[pos++]=bytes.charCodeAt(k);
+    }
+    entry.resolve(ac.decodeAudioData(pos===length?data.buffer:data.buffer.slice(0,pos)));
+  }catch(e){entry.reject(e)}
+};
+async function load(t){
+  if(t.buffer)return;
+  if(t.loading)return t.loading;
+  const tag=el('script');
+  try{
+    t.loading=new Promise((resolve,reject)=>{
+      tag.stem={resolve,reject};
+      tag.receive=receive;
+      tag.src=base+t.id+'.js';
+      tag.onerror=()=>reject(new Error('无法读取 '+t.id));
+      tag.onload=()=>reject(new Error('分轨文件格式错误'));
+      document.head.append(tag);
+    });
+    const decoded=await t.loading;
+    if(decoded.length!==Math.round(seconds*rate)||decoded.numberOfChannels!==2)throw Error('分轨长度或声道不一致');
+    t.buffer=decoded;
+  }finally{
+    tag.remove();t.loading=null;
+  }
+}
+function loading(b){
+  busy=b;
+  $('#play').disabled=$('#export').disabled=select.disabled=b;
+  $('#presets').disabled=$('#reset').disabled=b;
+}
+async function init(){
+  loading(true);
+  try{
+    let n=0;
+    const list=[lead,...tracks.slice(1)];
+    for(const t of list){
+      status('正在载入 '+t.label+' · '+(++n)+' / '+list.length);
+      await load(t);
+    }
+    ready=true;status(project.local?'分轨就绪 · 本地音频':project.preview?'分轨就绪 · MP3 预览':'分轨就绪 · 48 kHz / 24 bit');
+  }catch(e){status('载入失败，请检查分轨文件并刷新 · '+e.message)}
+  finally{loading(false);if(!ready)$('#play').disabled=$('#export').disabled=true}
+}
+async function swap(next,settings){
+  if(busy||!next)return;
+  loading(true);
+  try{
+    if(next!==lead)status('正在载入'+next.label+'…');
+    await load(next);
+    const resume=playing;stop();lead=next;
+    if(settings)settings();
+    update();redraw();
+    status(project.local?'已应用设置':'当前主奏 · '+lead.label);
+    loading(false);
+    if(resume)play();
+  }catch(e){status('切换失败 · '+e.message)}
+  finally{select.value=lead.id;loading(false)}
+}
+select.onchange=()=>swap(leads.find(l=>l.id===select.value));
+const modal=$('#modal'),content=$('#content');
+function dialog(name){
+  $('#modal h2').textContent=name;content.replaceChildren();
+  if(!modal.open)modal.showModal();
+}
+function replaceWith(t,custom){
+  const resume=playing;stop();t.custom=custom;t.replace.textContent=custom?.label||'更换音源';
+  t.replace.title=custom?.label||'载入对齐的本地音频';wave(t);if(resume)play();
+}
+function replaceTrack(t){
+  if(!ready||busy)return;
+  dialog('更换音源 · '+t.label);
+  const file=el('input');file.type='file';file.accept='audio/*';
+  const note=el('p','导入一条从 00:00 起对齐的录音，短于全曲将补静音，超出部分会裁掉。替换仅在本次打开时有效。');
+  file.onchange=async()=>{
+    if(!file.files.length)return;
+    const f=file.files[0];file.disabled=true;note.textContent='正在读取音频…';
+    try{
+      const x=await ac.decodeAudioData(await f.arrayBuffer());
+      const buf=ac.createBuffer(2,Math.round(seconds*rate),rate);
+
+      for(let k=0;k<2;k++){
+        const a=buf.getChannelData(k);
+        a.set(x.getChannelData(Math.min(k,x.numberOfChannels-1)).subarray(0,a.length));
+      }
+      if(!modal.open||!file.isConnected)return;
+
+      replaceWith(t,{buffer:buf,label:f.name,wave:peaks(buf)});
+      modal.close();status('已替换'+t.label+' · '+f.name);
+    }catch(e){note.textContent='无法解码此文件，请选择 WAV、MP3 或 FLAC';file.disabled=false}
+  };
+  content.append(note,file);
+  if(t.custom)content.append(btn('恢复原音轨',()=>{replaceWith(t,null);modal.close()}));
+}
+function persist(list){
+  try{localStorage.setItem(storeKey,JSON.stringify(list));presetList=list;return true}
+  catch(e){content.append(el('p','本地存储不可用，无法保存方案。'));return false}
+}
+function presets(){
+  dialog('混音方案');
+  const line=el('div',undefined,'line'),name=el('input');name.type='text';name.maxLength=36;name.placeholder='方案名称';
+  line.append(name,btn('保存当前',()=>{
+    const label=name.value.trim()||'混音 '+(presetList.length+1);
+    if(presetList.some(x=>x.name===label)){name.setCustomValidity('请使用新的名称');name.reportValidity();return}
+    const state=tracks.map(({id,db,pan,mute,solo})=>({id,db,pan,mute,solo}));
+    if(persist([{name:label,lead:lead.id,state},...presetList])){
+      modal.close();status('已保存 · '+label);
+    }
+  },'primary'));
+  name.oninput=()=>name.setCustomValidity('');
+  content.append(line,el('p','在当前浏览器保存主奏、音量、声像、静音和独奏状态。外部录音不随方案保存。'));
+  presetList.forEach((p,i)=>{
+    const row=el('div',undefined,'row');
+    row.append(el('span',p.name),btn('载入',()=>{
+      modal.close();
+      swap(leads.find(l=>l.id===p.lead)||leads[0],()=>{
+        tracks.forEach(t=>{
+          const n=p.state.find(s=>s.id===t.id)||initial();
+          Object.assign(t,{db:clamp(+n.db||0,-60,6),pan:clamp(+n.pan||0,-100,100),mute:!!n.mute,solo:!!n.solo});
+        });
+      });
+    }),btn('删除',e=>{
+      if(e.target.textContent==='删除'){e.target.textContent='确认删除';return}
+      if(persist(presetList.filter((_,k)=>k!==i)))presets();
+    }));
+    content.append(row);
+  });
+  name.focus();
+}
+try{const saved=JSON.parse(localStorage.getItem(storeKey));if(Array.isArray(saved))presetList=saved.filter(x=>x&&Array.isArray(x.state))}catch{}
+function download(blob,filename){
+  const a=el('a');a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),90000);
+}
+function wavBlob(buffer){
+  const data=new ArrayBuffer(44+buffer.length*6),v=new DataView(data);
+  const chars=(i,s)=>{for(let k=0;k<s.length;k++)v.setUint8(i+k,s.charCodeAt(k))};
+  chars(0,'RIFF');v.setUint32(4,data.byteLength-8,true);chars(8,'WAVEfmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*6,true);v.setUint16(32,6,true);
+  v.setUint16(34,24,true);chars(36,'data');v.setUint32(40,data.byteLength-44,true);
+  for(let k=0;k<2;k++){
+    const a=buffer.getChannelData(k);
+    for(let i=0,j=44+3*k;i<a.length;i++,j+=6){
+      const n=Math.round(clamp(a[i],-1,1)*8388607);
+      v.setUint16(j,n&65535,true);v.setUint8(j+2,(n>>16)&255);
+    }
+  }
+  return new Blob([data],{type:'audio/wav'});
+}
+async function mp3Blob(buffer,progress){
+  const enc=new lamejs.Mp3Encoder(2,rate,320),chunks=[];
+  const pcm=[0,1].map(k=>Int16Array.from(buffer.getChannelData(k),x=>Math.round(clamp(x,-1,1)*32767)));
+  const step=1152*72;
+  for(let i=0;i<buffer.length;i+=step){
+    chunks.push(enc.encodeBuffer(...pcm.map(x=>x.subarray(i,i+step))));
+    progress.textContent='编码 MP3 · '+Math.round(100*i/buffer.length)+'%';
+    await new Promise(r=>setTimeout(r,0));
+  }
+  chunks.push(enc.flush());return new Blob(chunks,{type:'audio/mpeg'});
+}
+async function bounce(format){
+  if(exporting||busy||!ready)return;
+  if(!tracks.some(t=>level(t)>0)){status('所有音轨都已静音，请先打开至少一轨');modal.close();return}
+  exporting=true;$('#export').disabled=true;dialog('导出混音');
+  const note=el('p','正在合成所有可听音轨…');content.append(note);
+  const file=title+(project.local?'':' - '+lead.label)+' - 混音.'+format;
+  try{
+    const ctx=new OfflineAudioContext(2,Math.round(rate*seconds),rate);
+    const output=bus(ctx);output.connect(ctx.destination);
+    for(const t of tracks)if(level(t)>0)route(ctx,t,output).src.start(0);
+    const buf=await ctx.startRendering();
+    const blob=format==='wav'?wavBlob(buf):await mp3Blob(buf,note);
+    download(blob,file);status('已生成 '+file);
+    if(note.isConnected)modal.close();
+  }catch(e){status('导出失败 · '+e.message);note.textContent='导出失败 · '+e.message}
+  finally{exporting=false;$('#export').disabled=false}
+}
+function exportMenu(){
+  dialog('导出作品');
+  const line=el('div',undefined,'line');
+  line.append(btn('WAV · 24 bit',()=>bounce('wav'),'primary'));
+  if(window.lamejs)line.append(btn('MP3 · 320 kbps',()=>bounce('mp3')));
+  content.append(el('p','导出整首当前混音。静音和独奏会生效，监听音量和循环范围不影响文件。'),line,el('strong',project.preview?'独立音轨 · 预览转 WAV':'独立音轨 · 原始 WAV'));
+  for(const t of tracks){
+    const a=el('a');
+    a.textContent=t.label+(!project.local&&t===tracks[0]||t.custom?' · '+source(t).label:'')+'  ↓';
+    a.download=title+' - '+(tracks.indexOf(t)+1)+' - '+source(t).label+'.wav';
+    if(t.custom||project.local||project.preview){a.href='#';a.onclick=e=>{e.preventDefault();download(wavBlob(source(t).buffer),a.download)}}
+    else a.href=base+source(t).id+'.wav';
+    content.append(a);
+  }
+  const credit=el('a','MP3 编码由 LAME 提供','note');credit.href='https://lame.sourceforge.net/';credit.target='_blank';credit.rel='noopener';
+  if(window.lamejs)content.append(credit);
+}
+
+
+$('main h1').textContent=title;
+$('#count').textContent=tracks.length+' 轨';
+$('#meta').textContent=project.local?'本地文件 · 48 kHz':[project.artist,project.key+' 调',project.bpm+' BPM'].join('　·　');
+$('#duration').textContent=time(seconds);
+tracks.forEach(channel);
+cues.forEach(([name,t])=>{const b=btn(name,()=>seek(t));b.title=time(t);$('#cues').append(b)});
+$('#play').onclick=toggle;
+$('#loop').onclick=()=>{
+  loop=loop<0?cueAt(now()):-1;
+  $('#loop').setAttribute('aria-pressed',loop>=0);
+};
+$('#home').onclick=()=>seek(0);
+$('#volume').oninput=e=>volume(+e.target.value/100);
+$('#clear').onclick=()=>{tracks.forEach(t=>t.mute=t.solo=false);update()};
+$('#reset').onclick=()=>swap(leads[0],()=>{
+  tracks.forEach(t=>{Object.assign(t,initial());if(t.custom)replaceWith(t,null)});
+});
+$('#presets').onclick=presets;$('#export').onclick=exportMenu;
+$('#close').onclick=()=>modal.close();
+const ruler=$('#ticks');
+scrubbing(ruler);ruler.tabIndex=0;
+ruler.setAttribute('role','slider');ruler.setAttribute('aria-valuemax',seconds);
+ruler.setAttribute('aria-label','播放进度');
+function keydown(e){
+  if(modal.open||e.ctrlKey||e.altKey||e.metaKey||e.composedPath()[0].matches('select,input[type=text]'))return;
+  if(e.code==='Space'&&!e.composedPath()[0].matches('button:focus-visible')){
+    e.preventDefault();if(!e.repeat)toggle();
+  }else if(!e.composedPath()[0].matches('input')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();seek(now()+(e.key==='ArrowLeft'?-5:5));
+  }
+};
+if(args.get('lead')==='backing')tracks[0].mute=true;
+volume(vol);update();
+new ResizeObserver(redraw).observe(ruler);
+const loaded=init();
+let ticket=0;
+return {
+  hide(){
+    ++ticket;stop();cancelAnimationFrame(anim);
+    document.removeEventListener('keydown',keydown);
+    return {t:offset,lead:lead.id.slice(5),vol,backing:args.get('lead')==='backing'&&tracks[0].mute};
+  },
+  async show(state){
+    const serial=++ticket;
+    document.addEventListener('keydown',keydown);
+    redraw();frame();
+    if(state){volume(state.vol);seek(state.t)}
+    await loaded;
+    if(ticket!==serial || !ready || !state)return;
+    const next=leads.find(x=>x.id==='lead-'+state.lead);
+    if(next&&next!==lead)await swap(next);
+    if(ticket!==serial)return;
+    if(state.lead==='backing'){tracks[0].mute=true;args.set('lead','backing')}
+    else if(args.get('lead')==='backing'){tracks[0].mute=false;args.set('lead',state.lead)}
+    update();
+  }
+};
+}
+
+// One navigation history, with a long-lived player and one mixer per opened project.
+const trackColors=['#d75b28','#8062c8','#387ac8','#10846f','#b27b19','#c34b78'];
+const sessions=new Map();
+let route='',recent='',localCount=0,lastMode='projects';
+const linkToMix=k=>'#mix/'+k;
+function targetMixer(){
+  if(lastMode==='projects')return '#projects';
+  if(recent && projects[recent]?.local)return linkToMix(recent);
+  return song?.mixer?linkToMix(song.id):'#projects';
+}
+window.receiveStem=(name,data)=>document.currentScript?.receive?.(name,data);
+function addLocal(project){
+  const key='import-'+(++localCount);
+  projects[key]=project;
+  listProjects();
+  location.hash=linkToMix(key);
+}
+function listProjects(){
+  const list=$('#projects');list.replaceChildren();
+  $('#projectCount').textContent=Object.keys(projects).length;
+  for(const [key,p] of Object.entries(projects)){
+    const a=element('a',undefined,'project');a.href=linkToMix(key);
+    const details=element('div',undefined,'projectTitle');
+    if(p.local)details.innerHTML='<span class="importArt">'+icon('backing')+'</span>';
+    else details.innerHTML=sleeve(key,0);
+    const info=element('div');
+    info.append(element('strong',p.title),element('small',p.local?'本地导入':p.artist+' · '+p.key+' 调 · '+p.bpm+' BPM'));
+    details.append(info,element('time',clock(p.seconds)));
+    const preview=element('div',undefined,'preview');
+    const lanes=[p.leads[0],...p.tracks];
+    for(const [i,t] of lanes.slice(0,6).entries()){
+      const bars=element('div');bars.style.color=trackColors[i];
+      for(let j=0;j<140;j++){
+        const level=Math.max(...t.wave.slice(Math.floor(j*1200/140),Math.ceil((j+1)*1200/140)));
+        const bar=element('i');bar.style.height=level+'%';bars.append(bar);
+      }
+      preview.append(bars);
+    }
+    const bottom=element('div',undefined,'projectFoot');
+    bottom.append(element('span',lanes.length+' 条音轨'),element('b',sessions.has(key)?'继续混音 →':'打开混音台 →'));
+    a.append(details,preview,bottom);list.append(a);
+  }
+}
+function mixerSession(key,state){
+  const p=projects[key];
+  if(!sessions.has(key)){
+    const host=element('div'),tools=element('div',undefined,'actions');
+    $('#mixView').append(host);$('#mixerTools').append(tools);
+    tools.append($('#toolsTemplate').content.cloneNode(true));
+    const root=host.attachShadow({mode:'open'});
+    root.append($('#mixTemplate').content.cloneNode(true));
+    const params=state?new URLSearchParams(state):new URLSearchParams();
+    const mixer=mountStudio(p,root,tools,params);
+    sessions.set(key,{host,tools,mixer});
+  }
+  const s=sessions.get(key);s.host.hidden=s.tools.hidden=false;s.mixer.show(state);
+}
+function navigate(){
+  let next=location.hash.slice(1)||document.body.dataset.start;
+  let key=next.startsWith('mix/')?next.slice(4):'';
+  if(!Object.hasOwn(projects,key)){key='';if(next!=='library')next='projects'}
+  if(next===route)return;
+  const previous=route, libraryMode=next==='library';
+  audio.pause();showDownloads(false);
+  if(document.body.classList.contains('drawer'))drawer(false);
+  if($('#help').open)$('#help').close();
+  if(previous.startsWith('mix/')){
+    const s=sessions.get(recent),state=s.mixer.hide();
+    s.host.hidden=s.tools.hidden=true;
+    if(!projects[recent].local){
+      const i=songs.findIndex(x=>x.id===recent);
+      if(i!==index)change(i);
+      select(song.tracks.find(x=>x.id===(state.backing?'backing':state.lead)));
+      jump(state.t);volume(state.vol);
+    }
+  }
+  route=next;
+  if(!libraryMode)lastMode=next;
+  $('#libraryView').hidden=$('#libraryTools').hidden=!libraryMode;
+  $('#projectView').hidden=$('.localTag').hidden=next!=='projects';
+  $('#mixView').hidden=$('#mixerTools').hidden=!key;
+  $('#modeLibrary').setAttribute('aria-current',libraryMode?'page':'false');
+  $('#modeMix').setAttribute('aria-current',libraryMode?'false':'page');
+  $('#modeMix').href=libraryMode?targetMixer():'#projects';
+  document.body.dataset.view=libraryMode?'library':key?'mix':'projects';
+  if(key){
+    recent=key;
+    const direct=!previous&&new URLSearchParams(location.search);
+    const state=direct&&direct.size?{
+      t:clamp(+direct.get('t')||0,projects[key].seconds),
+      vol:direct.has('vol')?clamp(+direct.get('vol')||0,1):.8,
+      lead:direct.get('lead')||'violin'
+    }:song.id===key?{lead:track.id,t:position(),vol:audio.volume}:null;
+    mixerSession(key,state);
+    document.title=projects[key].title+' · 多音轨 · MusicStudio';
+  }else if(libraryMode){
+    document.title=song.title+' · MusicStudio';resize();sync();showPlay();
+  }else{
+    document.title='多音轨 · MusicStudio';listProjects();
+  }
+  window.scrollTo(0,0);
+}
+initLibrary();
+setupImport();
+window.addEventListener('hashchange',navigate);
+navigate();
+
+</script>
+</body>
+</html>

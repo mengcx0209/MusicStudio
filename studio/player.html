@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MusicStudio · 本地曲库</title>
+<style>@@STYLE@@</style>
+</head>
+<body data-start="@@ROUTE@@">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 36 36"><path d="M3 15v7m6-13v18M15 4v28M21 11v14M27 7v20m6-14v9" stroke-width="3.8"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M3 4v16M8 4v16m5-16v16m3-15 5 14"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="6.9"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5.5 9h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M5.5 12.2h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M8 15.4h8"/></symbol>
+  <symbol id="i-violin" viewBox="0 0 24 24"><path d="M16.7 11.4c1.6-1.2 1.9-3.4.1-5.2s-4-1.5-5.2.1c.6 1.2-.6 3.5-3.2 2.7C3 8.5.6 14.7 5 19s10.5 1.9 10-3.4c-.8-2.6 1.5-3.8 2.7-3.2Z"/><path d="M7 17 21 3m-2.6-.2 2.8 2.8M7.5 12l4.5 4.5M3 21l2-2"/></symbol>
+  <symbol id="i-guitar" viewBox="0 0 24 24"><path d="m14 8 5-6 3 3-6 5M17 5l2 2M14.2 7.8C10 4 7.5 7.8 7 10c-4 .6-6.8 5.2-2.4 9.5C9 23.8 13.5 21 14 17c2.3-.6 6-3.2 2-7.2Z"/><circle cx="11.4" cy="12.6" r="1.8"/><path d="m6 15.5 2.5 2.6"/></symbol>
+  <symbol id="i-piano" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M7 13v7m5-7v7m5-7v7"/><path d="M7 5v8m5-8v8m5-8v8" stroke-width="3"/></symbol>
+  <symbol id="i-backing" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></symbol>
+  <symbol id="i-tempo" viewBox="0 0 24 24"><path d="M19 12l2 8H3L8 4h7l1.2 4M7 16h10M12 16l8-13"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.7c0-1.5 1.4-2.3 2.7-1.5l12 7.3a1.75 1.75 0 0 1 0 3l-12 7.3C7.4 21.6 6 20.8 6 19.3Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5v14l11-7z" fill="currentColor"/><path d="M19 5v14" stroke-width="2.7"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 24 24"><path d="M4 5v14l10-7zM19 5v14"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7m3-10a9.5 9.5 0 0 1 0 13"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m-5 0 5-5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M3 11V9q0-4 4-4h13l-3-3m3 3-3 3m4 5v2q0 4-4 4H4l3 3m-3-3 3-3"/></symbol>
+</svg>
+<header class="appHeader"><div class="shell appBar">
+  <div class="brand"><svg><use href="#i-mark"/></svg>MusicStudio</div>
+  <nav class="modes" aria-label="工作区">
+    <a id="modeLibrary" href="#library"><svg><use href="#i-library"/></svg>曲库</a>
+    <a id="modeMix" href="#projects"><svg viewBox="0 0 24 24"><path d="M5 3v4m0 5v9M12 3v11m0 5v2M19 3v6m0 5v7M2 9.5h6m1 7h6m1-5h6"/></svg>多音轨</a>
+  </nav>
+  <div class="tools" id="libraryTools">
+    <button id="openLibrary" aria-controls="library" aria-expanded="false"><svg><use href="#i-list"/></svg>选歌</button>
+    <button id="shortcuts" title="键盘快捷键" aria-label="键盘快捷键"><svg><use href="#i-keyboard"/></svg><span>快捷键</span></button>
+    <div class="export">
+      <button id="download" aria-expanded="false" aria-controls="files"><svg><use href="#i-download"/></svg>下载<span>作品</span><svg class="down"><use href="#i-down"/></svg></button>
+      <div id="files" hidden></div>
+    </div>
+  </div>
+  <div id="mixerTools" hidden></div>
+  <div class="localTag" hidden><i class="status"></i>本地工作区</div>
+</div></header>
+<main id="libraryView" class="shell">
+  <div class="scrim" hidden></div>
+  <aside id="library" aria-label="本地曲库">
+    <div class="libTop">
+      <h2><svg><use href="#i-library"/></svg>我的曲库 <span id="count"></span></h2>
+      <button class="sq" id="closeLibrary" aria-label="关闭曲库"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <label class="search"><svg><use href="#i-find"/></svg><input id="search" type="search" placeholder="搜索歌曲或歌手" aria-label="搜索歌曲或歌手" autocomplete="off"></label>
+    <div id="list"></div>
+    <div id="noResults" hidden>没有匹配的歌曲<button id="clear">清空搜索</button></div>
+    <div class="libBottom"><span class="status"></span>本地曲库<span id="total"></span></div>
+  </aside>
+  <div class="workspace">
+    <article aria-label="播放器">
+      <div class="hero">
+        <div class="info">
+          <div class="eyebrow"><svg><use href="#i-backing"/></svg>正在播放<a hidden id="openMixer"><svg viewBox="0 0 24 24"><path d="M5 3v4m0 5v9M12 3v11m0 5v2M19 3v6m0 5v7M2 9.5h6m1 7h6m1-5h6"/></svg>进入混音台 ↗</a></div>
+          <h1 id="title"></h1>
+          <div class="meta"><span id="artist"></span><span><svg><use href="#i-note"/></svg><span id="key"></span></span><span><svg><use href="#i-tempo"/></svg><span id="bpm"></span></span></div>
+        </div>
+        <nav aria-label="演奏版本" id="versions"></nav>
+        <div class="turntable" aria-hidden="true">
+          <div class="disc">
+            <div class="grooves"></div>
+            <div class="label">
+              <svg viewBox="0 0 110 110" class="print">
+                <defs><path id="arc" d="M14 55a41 41 0 0 1 82 0"/><path id="arc2" d="M9 55a46 46 0 0 0 92 0"/></defs>
+                <circle cx="55" cy="55" r="51" fill="none" stroke-width=".8"/>
+                <circle cx="55" cy="55" r="34" fill="none" stroke-width=".55"/>
+                <text><textPath href="#arc" startOffset="50%">MUSIC STUDIO</textPath></text>
+                <text><textPath href="#arc2" startOffset="50%" id="engraving">STEREO • 01</textPath></text>
+                <path d="M9 55h6m80 0h6M46 34v4m4-7v10m5-13v16m5-13v10m4-7v4" stroke-width="2.6"/>
+                <text x="55" y="77" font-size="7">33 ⅓</text>
+              </svg>
+            </div>
+            <i class="pin"></i>
+          </div>
+        </div>
+      </div>
+      <div class="timeline">
+        <div class="seek">
+          <canvas aria-hidden="true"></canvas><div class="needle"></div>
+          <output id="hover" hidden></output>
+          <input id="seek" type="range" min="0" max="1" step=".01" value="0" aria-label="播放进度">
+        </div>
+        <div class="readout"><time id="now">00:00</time><span id="section"></span><time id="end">00:00</time></div>
+      </div>
+      <div class="transport">
+        <button id="jump" aria-label="跳至主旋律" title="跳至主旋律"><svg><use href="#i-jump"/></svg><span>跳至主旋律</span></button>
+        <div class="center">
+          <button class="sq" id="prev" aria-label="上一曲" title="上一曲"><svg><use href="#i-next"/></svg></button>
+          <button id="play" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+          <button class="sq" id="next" aria-label="下一曲" title="下一曲"><svg><use href="#i-next"/></svg></button>
+        </div>
+        <div class="volume">
+          <button id="mute" aria-label="静音"><svg><use href="#i-volume"/></svg></button>
+          <input type="range" id="vol" aria-label="音量" min="0" max="1" step=".01" value=".8">
+        </div>
+      </div>
+      <div id="error" role="alert" hidden></div>
+    </article>
+    <section class="parts" aria-label="段落导航">
+      <div class="partTop">
+        <h2><svg><use href="#i-list"/></svg>段落导航</h2>
+        <button id="loop" role="switch" aria-checked="false" title="重复播放当前段落"><svg><use href="#i-loop"/></svg>段落循环<i></i></button>
+      </div>
+      <div id="cues"></div>
+    </section>
+  </div>
+</main>
+<dialog id="help">
+  <div class="partTop"><h2>键盘快捷键</h2><button class="sq" aria-label="关闭快捷键"><svg><use href="#i-x"/></svg></button></div>
+  <dl>
+    <div><dt>播放 / 暂停</dt><dd><kbd>空格</kbd></dd></div>
+    <div><dt>后退 / 前进 5 秒</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div>
+    <div><dt>上一曲 / 下一曲</dt><dd><kbd>Shift</kbd> + <kbd>←</kbd><kbd>→</kbd></dd></div>
+    <div><dt>按显示顺序切换版本</dt><dd><kbd>1</kbd> — <kbd>4</kbd></dd></div>
+    <div><dt>段落循环</dt><dd><kbd>L</kbd></dd></div>
+    <div><dt>静音</dt><dd><kbd>M</kbd></dd></div>
+    <div><dt>搜索曲库</dt><dd><kbd>/</kbd></dd></div>
+  </dl>
+</dialog>
+<section id="projectView" class="shell" hidden>
+  <div class="intro"><h1>多音轨</h1><p>打开分轨工程，或导入本地音频。</p></div>
+  <div class="projectGrid">
+    <section><h2><svg><use href="#i-library"/></svg>我的工程 <span id="projectCount"></span></h2>
+      <div id="projects"></div>
+    </section>
+    <section><h2><svg><use href="#i-backing"/></svg>新建混音</h2>
+      <label id="drop" tabindex="0">
+        <svg viewBox="0 0 64 64"><path d="M32 40V13m-10 10 10-10 10 10M11 38v9q0 5 5 5h32q5 0 5-5v-9" stroke-width="3"/></svg>
+        <b>拖放音频文件到这里</b><span>可多选 WAV、MP3、FLAC，按起点对齐</span>
+        <strong>选择音频文件</strong><input type="file" id="imports" multiple accept="audio/*" hidden>
+      </label>
+      <p id="hint" role="status">文件仅在本地处理，刷新前请导出混音。</p>
+    </section>
+  </div>
+</section>
+<section id="mixView" class="shell" hidden></section>
+<template id="mixTemplate">@@MIXER@@</template>
+<template id="toolsTemplate">
+  <button data-action="reset">重置</button>
+  <button data-action="presets"><svg><use href="#i-list"/></svg>混音方案</button>
+  <button data-action="export"><svg><use href="#i-download"/></svg>导出</button>
+</template>
+<audio preload="metadata"></audio>
+@@ENCODER@@
+<script>
+const songs=@@CATALOG@@;
+const projects=@@PROJECTS@@;
+@@SCRIPT@@
+@@MIXJS@@
+@@NAV@@
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.mid binary
+*.mp3 binary
+*.png binary
+*.jpg binary
+demo/** linguist-generated=true
