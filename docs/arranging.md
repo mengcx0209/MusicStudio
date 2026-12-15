@@ -1,6 +1,6 @@
 # 编曲与导出
 
-完整示例在 [studio/examples.py](../studio/examples.py)。`python -m studio examples` 使用 [Band](../studio/session_band.py) 写入旋律和独立声部，将音轨交给 [stems.build](../studio/stems.py) 一次发布。需要自己编排和弦、弦乐和鼓点时，建议从这里开始。
+本地六轨练习在 [studio/examples.py](../studio/examples.py)。`python -m studio examples` 使用 [Band](../studio/session_band.py) 写入旋律和独立声部，将音轨交给 [stems.build](../studio/stems.py) 一次发布。需要自己编排和弦、弦乐和鼓点时，建议从这里开始。
 
 ## 用 JSON 写一段三轨音乐
 
@@ -59,8 +59,8 @@
 - 本地钢琴与吉他单音可放入 `samples/`，例如 `pC4.mp3`、`pDs4.mp3`、`gA3.mp3`。支持的音名为 C、Ds、E、Fs、G 和 A。加载器按最接近的音移调。
 - 可选的小提琴连奏适配器针对 Solo Violin Legato 的特定 NCW 采样布局。将环境变量 `MUSICSTUDIO_PS` 指向自己的 Samples 目录，运行 `python -m studio check` 检查。库文件不随仓库分发。
 - 浏览器默认导出 WAV。要在本地增加 MP3 按钮，将自行准备的 [lamejs](https://github.com/shijinyu/lamejs) 浏览器脚本放到 `studio/vendor/lamejs.js`，确保它提供 `window.lamejs.Mp3Encoder`，然后运行 `python -m studio player`。此选项不影响 Python 通过 FFmpeg 导出 MP3。
-- `demo/` 是压缩试听副本。运行 `python -m studio examples` 后，根目录播放器使用本地无损分轨。发布时请勿把自己的录音或受限采样混入示例。
+- `demo/` 是压缩试听副本。运行 `python -m studio examples` 后，根目录播放器使用本地无损分轨。公开试听页单独读取 `demo/catalog.json` 和已打包的音频。更新页面时运行 `python -m studio.preview`，不会拷贝私人项目。
 
 ## 可选视频模板
 
-仅在支持 CUDA 12、NVRTC 和 NVENC 的 Windows 环境中使用。准备自己的 `video/morning.png`，建议用横向湖面场景。模板还使用 Windows 字体 STXINGKA.TTF 和 NotoSerifSC-VF.ttf。根据本机环境调整 [film.py](../video/film.py) 的字体设置。运行 `python -m studio video lantern piano --wide --preview` 先生成预览帧，去掉 `--preview` 生成视频。此模板独立于音频和混音台。
+仅在支持 CUDA 12、NVRTC 和 NVENC 的 Windows 环境中使用。准备自己的 `video/morning.png`，建议用横向湖面场景。模板还使用 Windows 字体 STXINGKA.TTF 和 NotoSerifSC-VF.ttf。根据本机环境调整 [film.py](../video/film.py) 的字体设置。运行 `python -m studio video practice piano --wide --preview` 先生成预览帧，去掉 `--preview` 生成视频。此模板独立于音频和混音台。

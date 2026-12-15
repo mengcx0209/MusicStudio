@@ -18,8 +18,8 @@ function element(tag, value, cls) {
 // Small, locally drawn sleeve prints. The artwork stays inside the library.
 function sleeve(id, i) {
   const covers = {
-    'lantern':['#a2c9db','<path fill="#f9d3ac" d="M0 13Q25 23 60 10V60H0Z"/><circle cx="36" cy="29" r="13" fill="#fff7cc"/><path fill="#da8873" d="M0 35Q14 22 30 35Q42 37 60 24V60H0Z"/><path fill="#845e72" d="M0 30Q16 34 26 42T60 38V60H0Z"/><path fill="#374359" d="M0 52Q21 50 29 47T60 36V60H0Z"/><path d="M11 13q4 0 6 3 1-4 6-5m-1 10q3 0 4 2 1-3 4-4" fill="none" stroke="#565467" stroke-width="1.3"/>'],
-    'kite':['#f5c3ab','<circle cx="42" cy="15" r="9" fill="#fff6db"/><path d="M0 29Q19 20 33 30T60 29V60H0Z" fill="#e78165"/><path d="M0 40Q16 47 30 39T60 42V60H0Z" fill="#904953"/><path fill="#fff6df" d="M27 32 13 18l33 2-13 17-3-10 10-5-13 3z"/>'],
+    'next-dawn':['#a2c9db','<path fill="#f9d3ac" d="M0 13Q25 23 60 10V60H0Z"/><circle cx="36" cy="29" r="13" fill="#fff7cc"/><path fill="#da8873" d="M0 35Q14 22 30 35Q42 37 60 24V60H0Z"/><path fill="#845e72" d="M0 30Q16 34 26 42T60 38V60H0Z"/><path fill="#374359" d="M0 52Q21 50 29 47T60 36V60H0Z"/><path d="M11 13q4 0 6 3 1-4 6-5m-1 10q3 0 4 2 1-3 4-4" fill="none" stroke="#565467" stroke-width="1.3"/>'],
+    'little-love-song':['#f5c3ab','<circle cx="42" cy="15" r="9" fill="#fff6db"/><path d="M0 29Q19 20 33 30T60 29V60H0Z" fill="#e78165"/><path d="M0 40Q16 47 30 39T60 42V60H0Z" fill="#904953"/><path fill="#fff6df" d="M27 32 13 18l33 2-13 17-3-10 10-5-13 3z"/>'],
   };
   const [base,print]=covers[id] || ['hsl('+i*53+' 30% 35%)','<circle cx="30" cy="30" r="22" fill="#111"/><circle cx="30" cy="30" r="8" fill="#ff9960"/>'];
   return '<svg class="art" aria-hidden="true" viewBox="0 0 60 60"><rect width="60" height="60" fill="'+base+'"/>'+print+'</svg>';

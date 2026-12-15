@@ -28,11 +28,10 @@ def relative(path):
     return path.relative_to(ROOT).as_posix()
 
 
-def build(preview=False):
-    assets=ROOT/'studio'
+def build():
     projects = {}
     catalog = []
-    ids = ['lantern', 'kite'] if preview else song_ids()
+    ids = song_ids()
     songs = [Song.load(key) for key in ids if (ROOT/'songs'/key/'backing.wav').exists()]
     for song in sorted(songs, key=lambda s: (s.meta.get('order', 0), s.id)):
         key = song.id
@@ -60,10 +59,11 @@ def build(preview=False):
                             artist=song.meta.get('artist', ''),
                             start=song.notes[0]['start'], **{k:song.meta[k] for k in
                             ['title', 'key', 'bpm', 'cues']}))
-    if preview:
-        if set(projects)!=set(ids): raise ValueError('Missing example stems. Run python -m studio examples.')
-        from .preview import compress
-        compress(catalog, projects)
+    write_pages(catalog, projects)
+
+
+def write_pages(catalog, projects, *, preview=False):
+    assets=ROOT/'studio'
     def inline(obj):
         return json.dumps(obj,ensure_ascii=False,separators=(',', ':')).replace('<',r'\u003c')
 
@@ -77,7 +77,7 @@ def build(preview=False):
     template=template.replace('@@ENCODER@@',f'<script src="{encoder}"></script>' if not preview and (ROOT/encoder).is_file() else '')
     page=template.replace('@@CATALOG@@',inline(catalog)).replace('@@PROJECTS@@',inline(projects))
     if preview:
-        (ROOT/'demo'/'index.html').write_text(page.replace('@@ROUTE@@','library'),encoding='utf8')
+        (ROOT/'demo'/'index.html').write_text(page.replace('@@ROUTE@@','library'),encoding='utf8',newline='\n')
         return
     entries={'index.html':'library','mixer.html':'projects'}
     entries.update({'mixer-'+key+'.html':'mix/'+key for key in projects})

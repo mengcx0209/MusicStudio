@@ -20,7 +20,7 @@ class StemTests(unittest.TestCase):
         np.testing.assert_allclose(sum(channels),total,atol=.000001)
 
     def test_manifest(self):
-        song=Song.load('lantern')
+        song=Song.load('practice')
         folder=song.output/'stems'
         manifest=json.loads((folder/'manifest.json').read_text(encoding='utf8'))
         self.assertEqual(len(manifest['tracks']),5)
@@ -31,7 +31,7 @@ class StemTests(unittest.TestCase):
             with wave.open(str(folder/(data['id']+'.wav'))) as f:
                 self.assertEqual((f.getnframes(),f.getframerate(),f.getnchannels(),f.getsampwidth()),
                                  (song.frames,RATE,2,3))
-        for page in ['mixer.html','mixer-lantern.html','index.html']:
+        for page in ['mixer.html','mixer-practice.html','index.html']:
             html=(ROOT/page).read_text(encoding='utf8')
             self.assertNotIn('@@',html)
-            self.assertIn('灯火小径',html)
+            self.assertIn('六轨练习',html)

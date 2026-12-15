@@ -58,7 +58,7 @@ const {id,title,seconds,rate,cues,leads}=project;
 const base='output/'+id+'/stems/';
 const initial=()=>({db:0,pan:0,mute:false,solo:false});
 const colors=trackColors;
-const tracks=[project.local?leads[0]:{id:'lead',label:'主奏'},...project.tracks].map((t,i)=>({
+const tracks=[project.local?leads[0]:{id:'lead',label:project.leadLabel||'主奏'},...project.tracks].map((t,i)=>({
   ...t,...initial(),color:colors[i%colors.length],custom:null
 }));
 const storeKey='musicstudio.mix.v1.'+id;
@@ -283,7 +283,7 @@ async function init(){
       status('正在载入 '+t.label+' · '+(++n)+' / '+list.length);
       await load(t);
     }
-    ready=true;status(project.local?'分轨就绪 · 本地音频':project.preview?'分轨就绪 · MP3 预览':'分轨就绪 · 48 kHz / 24 bit');
+    ready=true;status(project.local?'分轨就绪 · 本地音频':project.leadLabel?'分组试听 · 主奏组含钢琴和少量吉他':project.preview?'分轨就绪 · MP3 预览':'分轨就绪 · 48 kHz / 24 bit');
   }catch(e){status('载入失败，请检查分轨文件并刷新 · '+e.message)}
   finally{loading(false);if(!ready)$('#play').disabled=$('#export').disabled=true}
 }
@@ -471,7 +471,8 @@ function keydown(e){
     e.preventDefault();seek(now()+(e.key==='ArrowLeft'?-5:5));
   }
 };
-if(args.get('lead')==='backing')tracks[0].mute=true;
+const hasBackingOption=leads.some(x=>x.id==='lead-backing');
+if(!hasBackingOption&&args.get('lead')==='backing')tracks[0].mute=true;
 volume(vol);update();
 new ResizeObserver(redraw).observe(ruler);
 const loaded=init();
@@ -480,7 +481,7 @@ return {
   hide(){
     ++ticket;stop();cancelAnimationFrame(anim);
     document.removeEventListener('keydown',keydown);
-    return {t:offset,lead:lead.id.slice(5),vol,backing:args.get('lead')==='backing'&&tracks[0].mute};
+    return {t:offset,lead:lead.id.slice(5),vol,backing:!hasBackingOption&&args.get('lead')==='backing'&&tracks[0].mute};
   },
   async show(state){
     const serial=++ticket;
@@ -492,8 +493,8 @@ return {
     const next=leads.find(x=>x.id==='lead-'+state.lead);
     if(next&&next!==lead)await swap(next);
     if(ticket!==serial)return;
-    if(state.lead==='backing'){tracks[0].mute=true;args.set('lead','backing')}
-    else if(args.get('lead')==='backing'){tracks[0].mute=false;args.set('lead',state.lead)}
+    if(!hasBackingOption&&state.lead==='backing'){tracks[0].mute=true;args.set('lead','backing')}
+    else if(!hasBackingOption&&args.get('lead')==='backing'){tracks[0].mute=false;args.set('lead',state.lead)}
     update();
   }
 };

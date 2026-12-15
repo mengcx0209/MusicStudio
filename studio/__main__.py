@@ -43,7 +43,7 @@ def check():
 def main():
     parser = argparse.ArgumentParser(description='MusicStudio 本地音乐工作室')
     subs = parser.add_subparsers(dest='action', required=True)
-    subs.add_parser('examples', help='Build the two original example projects')
+    subs.add_parser('examples', help='Render a local six-track exercise')
     arrange = subs.add_parser('arrange')
     arrange.add_argument('song', choices=song_ids())
     for op in ['list', 'check', 'player', 'render', 'midi', 'video']:

@@ -19,7 +19,7 @@ class StudioTests(unittest.TestCase):
                 validate_notes([dict(start=a, end=b, pitch=60) for a,b in events], 10, 88)
 
     def test_shared_score(self):
-        s = Song.load('lantern')
+        s = Song.load('practice')
         self.assertGreater(len(s.notes), 12)
         self.assertGreater(s.notes[0]['start'],0)
         self.assertGreater(s.seconds,s.notes[-1]['end'])
@@ -37,7 +37,7 @@ class StudioTests(unittest.TestCase):
 
     def test_midi(self):
         self.assertEqual(variable_length(128), b'\x81\x00')
-        song = Song.load('kite')
+        song = Song.load('practice')
         data = encode(song, 'piano')
         self.assertEqual(data[:4], b'MThd')
         self.assertEqual(int.from_bytes(data[18:22], 'big'), len(data)-22)
@@ -50,6 +50,21 @@ class StudioTests(unittest.TestCase):
         mix = accompaniment(chords, 3)
         self.assertEqual(mix.shape, (RATE*3,2))
         self.assertTrue(.1 < abs(mix).max() < 1)
+
+    def test_public_demo(self):
+        demo = ROOT / 'demo'
+        data = json.loads((demo/'catalog.json').read_text(encoding='utf8'))
+        html = (demo/'index.html').read_text(encoding='utf8')
+        self.assertNotIn('@@',html)
+        for song in data['songs']:
+            self.assertIn(song['title'],html)
+            self.assertEqual([t['id'] for t in song['tracks']], [*BANK,'backing'])
+            for t in song['tracks']:
+                self.assertTrue((demo/t['src']).is_file())
+                self.assertIn(t['src'],html)
+        for key, project in data['projects'].items():
+            for track in project['leads']+project['tracks']:
+                self.assertTrue((demo/'output'/key/'stems'/(track['id']+'.js')).is_file())
 
     def test_library(self):
         page = (ROOT/'index.html').read_text(encoding='utf8')
